@@ -4,6 +4,14 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ---
 
+## Semaine du 1 au 4 décembre 2026
+
+### Modifié (mobile — hub lieu)
+- Le hub lieu reprend la carte de `Dashboard_lieu_pro` : followers, événements accueillis, note. Les statistiques tiennent sur une ligne (accueillis, places, note, demandes), sans pourcentages inventés. Le lieu ne crée toujours pas d’événement : cet outil de la maquette n’est pas ajouté.
+- `GET /api/user/venue/profile` renvoie `followersCount` et `averageRatingGlobal`.
+
+---
+
 ## Semaine du 24 au 27 novembre 2026
 
 ### Modifié (collectifs — adhésions gérées sur HelloAsso)

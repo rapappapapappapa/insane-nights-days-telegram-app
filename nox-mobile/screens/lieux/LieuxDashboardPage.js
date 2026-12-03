@@ -197,6 +197,7 @@ export default function LieuxDashboardPage() {
         bannerImage={venueProfile?.bannerImage}
         profileImage={venueProfile?.profileImage}
         averageRating={venueProfile?.averageRatingGlobal}
+        followersCount={venueProfile?.followersCount}
         venueId={venueProfile?.id}
         bookings={bookings}
         realizedCount={realizedCount}

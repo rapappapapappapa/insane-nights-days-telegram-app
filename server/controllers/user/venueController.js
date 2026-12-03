@@ -17,10 +17,15 @@ const getVenueProfile = async (req, res) => {
     if (!venue) {
       return sendError(res, 'Profil Lieu non trouvé.', 404);
     }
+    const followersCount = await prisma.followVenue.count({
+      where: { venueId: venue.id },
+    });
     return sendSuccess(res, {
       profile: {
         id: venue.id,
         venueName: venue.venueName,
+        followersCount,
+        averageRatingGlobal: venue.averageRatingGlobal,
         address: venue.address,
         profileImage: venue.profileImage,
         bannerImage: venue.bannerImage,

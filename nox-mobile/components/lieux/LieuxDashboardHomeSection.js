@@ -68,6 +68,7 @@ export default function LieuxDashboardHomeSection({
   bannerImage,
   profileImage,
   averageRating,
+  followersCount = 0,
   venueId,
   bookings = [],
   realizedCount = 0,
@@ -239,7 +240,15 @@ export default function LieuxDashboardHomeSection({
           ) : null}
           <View style={styles.hubProfileStats}>
             <View style={styles.hubProfileStat}>
-              <NoxText style={styles.hubProfileStatValue}>{realizedCount || '—'}</NoxText>
+              <NoxText style={styles.hubProfileStatValue}>
+                {Number(followersCount) > 0 ? formatCompact(followersCount) : '0'}
+              </NoxText>
+              <NoxText variant="secondary" style={styles.hubProfileStatLabel}>
+                Followers
+              </NoxText>
+            </View>
+            <View style={styles.hubProfileStat}>
+              <NoxText style={styles.hubProfileStatValue}>{realizedCount || '0'}</NoxText>
               <NoxText variant="secondary" style={styles.hubProfileStatLabel}>
                 {fr ? 'Événements accueillis' : 'Events hosted'}
               </NoxText>
@@ -250,12 +259,6 @@ export default function LieuxDashboardHomeSection({
               </NoxText>
               <NoxText variant="secondary" style={styles.hubProfileStatLabel}>
                 {fr ? 'Note moyenne' : 'Avg. rating'}
-              </NoxText>
-            </View>
-            <View style={styles.hubProfileStat}>
-              <NoxText style={styles.hubProfileStatValue}>{formatCompact(ticketsSold)}</NoxText>
-              <NoxText variant="secondary" style={styles.hubProfileStatLabel}>
-                {fr ? 'Places vendues' : 'Tickets sold'}
               </NoxText>
             </View>
           </View>
@@ -285,7 +288,7 @@ export default function LieuxDashboardHomeSection({
           {fr ? 'Mes outils' : 'My tools'}
         </NoxText>
         <TouchableOpacity onPress={() => onSelectTool('planning')} hitSlop={8}>
-          <NoxText style={styles.hubSeeAll}>{fr ? 'Tout voir >' : 'See all >'}</NoxText>
+          <NoxText style={styles.hubSeeAll}>{fr ? 'Voir plus >' : 'See more >'}</NoxText>
         </TouchableOpacity>
       </View>
       <View style={styles.hubGrid}>
@@ -454,32 +457,32 @@ export default function LieuxDashboardHomeSection({
         </NoxText>
       </View>
       <View style={styles.hubStatsGrid}>
-        <View style={[styles.hubStatCard, { width: toolWidth, marginRight: gap }]}>
-          <Ionicons name="calendar-outline" size={18} color={Colors.primaryLight} />
-          <NoxText style={styles.hubStatValue}>{realizedCount || '—'}</NoxText>
-          <NoxText variant="secondary" style={styles.hubStatLabel}>
-            {fr ? 'Events réalisés' : 'Events hosted'}
+        <View style={styles.hubStatCard}>
+          <Ionicons name="calendar-outline" size={16} color={Colors.primaryLight} />
+          <NoxText style={styles.hubStatValue}>{realizedCount || '0'}</NoxText>
+          <NoxText variant="secondary" style={styles.hubStatLabel} numberOfLines={2}>
+            {fr ? 'Accueillis' : 'Hosted'}
           </NoxText>
         </View>
-        <View style={[styles.hubStatCard, { width: toolWidth }]}>
-          <Ionicons name="ticket-outline" size={18} color="#F472B6" />
+        <View style={styles.hubStatCard}>
+          <Ionicons name="ticket-outline" size={16} color="#F472B6" />
           <NoxText style={styles.hubStatValue}>{formatCompact(ticketsSold)}</NoxText>
-          <NoxText variant="secondary" style={styles.hubStatLabel}>
-            {fr ? 'Places vendues' : 'Tickets sold'}
+          <NoxText variant="secondary" style={styles.hubStatLabel} numberOfLines={2}>
+            {fr ? 'Places' : 'Tickets'}
           </NoxText>
         </View>
-        <View style={[styles.hubStatCard, { width: toolWidth, marginRight: gap, marginTop: gap }]}>
-          <Ionicons name="star-outline" size={18} color="#FBBF24" />
+        <View style={styles.hubStatCard}>
+          <Ionicons name="star" size={16} color="#FBBF24" />
           <NoxText style={styles.hubStatValue}>{ratingLabel}</NoxText>
-          <NoxText variant="secondary" style={styles.hubStatLabel}>
-            {fr ? 'Note moyenne' : 'Avg. rating'}
+          <NoxText variant="secondary" style={styles.hubStatLabel} numberOfLines={2}>
+            {fr ? 'Note' : 'Rating'}
           </NoxText>
         </View>
-        <View style={[styles.hubStatCard, { width: toolWidth, marginTop: gap }]}>
-          <Ionicons name="mail-unread-outline" size={18} color="#34D399" />
-          <NoxText style={styles.hubStatValue}>{pendingCount || '—'}</NoxText>
-          <NoxText variant="secondary" style={styles.hubStatLabel}>
-            {fr ? 'Demandes en attente' : 'Pending requests'}
+        <View style={styles.hubStatCard}>
+          <Ionicons name="mail-unread-outline" size={16} color="#34D399" />
+          <NoxText style={styles.hubStatValue}>{pendingCount || '0'}</NoxText>
+          <NoxText variant="secondary" style={styles.hubStatLabel} numberOfLines={2}>
+            {fr ? 'Demandes' : 'Requests'}
           </NoxText>
         </View>
       </View>

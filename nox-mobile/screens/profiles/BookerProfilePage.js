@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { View, ScrollView, ActivityIndicator, Linking, TouchableOpacity, Image } from 'react-native';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { View, ScrollView, ActivityIndicator, Linking, TouchableOpacity, Image, Modal, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Colors from '../../constants/colors';
 import { Spacing } from '../../constants/theme';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +13,7 @@ import { useToast } from '../../hooks/useToast';
 import { Ionicons } from '@expo/vector-icons';
 import { NoxText, NoxButton } from '../../components/nox';
 import CollectifJoinCard from '../../components/collectifs/CollectifJoinCard';
+import CollectifTeamSection from '../../components/collectifs/CollectifTeamSection';
 import { organizerTypeLabel } from '../../utils/organizerTypes';
 import ProfileWallStream from '../../components/community/ProfileWallStream';
 import {
@@ -61,6 +63,8 @@ export default function BookerProfilePage() {
   );
   const [events, setEvents] = useState([]);
   const [eventsFilter, setEventsFilter] = useState('all');
+  const [adhesionState, setAdhesionState] = useState(null);
+  const [joinOpen, setJoinOpen] = useState(false);
 
   useEffect(() => {
     if (allowedTabs.has(initialTab)) {
@@ -87,6 +91,28 @@ export default function BookerProfilePage() {
       mounted = false;
     };
   }, [user?.token, user?.id, booker?.id, booker?.userId]);
+
+  const isCollectifBooker = String(booker?.bookerType || '').toLowerCase() === 'collectif';
+  const loadAdhesionState = useCallback(async () => {
+    if (!user?.token || !booker?.id || !isCollectifBooker || booker.userId === user?.id) {
+      setAdhesionState(null);
+      return;
+    }
+    try {
+      const res = await api.getCollectifMembership(user.token, booker.id);
+      setAdhesionState(
+        res?.success && res.adhesion?.enabled
+          ? { isMember: res.membership?.status === 'ACTIVE' }
+          : null,
+      );
+    } catch {
+      setAdhesionState(null);
+    }
+  }, [user?.token, user?.id, booker?.id, booker?.userId, isCollectifBooker]);
+
+  useEffect(() => {
+    loadAdhesionState();
+  }, [loadAdhesionState]);
 
   const fetchBookerProfile = async () => {
     setLoading(true);
@@ -214,23 +240,52 @@ export default function BookerProfilePage() {
         onPress={() => navigate('bookerDashboard', { openSection: 'profil' })}
       />
       {isCollectifProfile ? (
-        <NoxButton
-          variant="secondary"
-          label={fr ? 'Adhésions du collectif' : 'Collective memberships'}
-          onPress={() => navigate('collectifSettings')}
-        />
+        <>
+          <NoxButton
+            variant="secondary"
+            label={fr ? 'Adhésions du collectif' : 'Collective memberships'}
+            onPress={() => navigate('collectifSettings')}
+          />
+          <NoxButton
+            variant="secondary"
+            label={fr ? 'Membres du collectif' : 'Collective members'}
+            onPress={() => navigate('collectifTeam')}
+          />
+        </>
       ) : null}
     </View>
-  ) : isCollectifProfile && user?.token ? (
-    <CollectifJoinCard
-      bookerId={booker.id}
-      collectifName={displayName}
-      token={user.token}
-      fr={fr}
-      showError={showError}
-      showSuccess={showSuccess}
-    />
   ) : null;
+
+  const primaryAction = adhesionState
+    ? adhesionState.isMember
+      ? { label: fr ? 'Membre du collectif' : 'Collective member', icon: 'checkmark-circle', done: true, onPress: () => setJoinOpen(true) }
+      : { label: fr ? 'Adhérer au collectif' : 'Join the collective', icon: 'people', onPress: () => setJoinOpen(true) }
+    : null;
+
+  const contactUrl = instagramHandle ? `https://instagram.com/${instagramHandle}` : websiteUrl;
+  const media = Array.isArray(booker.media) ? booker.media : [];
+  const openMedia = () => setActiveTab('feed');
+
+  const renderMediaStrip = () =>
+    media.length === 0 ? null : (
+      <View>
+        <View style={[pp.sectionHeader, { marginTop: Spacing.xl }]}>
+          <NoxText variant="titleSecondary" style={pp.sectionTitle}>
+            {fr ? 'Médias récents' : 'Recent media'}
+          </NoxText>
+          <TouchableOpacity onPress={() => setActiveTab('media')} hitSlop={8}>
+            <NoxText style={pp.seeAll}>{fr ? 'Voir tout >' : 'See all >'}</NoxText>
+          </TouchableOpacity>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={pp.mediaSectionScroll}>
+          {media.slice(0, 8).map((m) => (
+            <TouchableOpacity key={m.id} style={pp.mediaPhotoSquare} onPress={openMedia} activeOpacity={0.85}>
+              <Image source={{ uri: normalizeMediaUrl(m.imageUrl) }} style={pp.mediaThumbImage} />
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+    );
 
   const renderAbout = () => (
     <View>
@@ -240,6 +295,15 @@ export default function BookerProfilePage() {
         onSeeAll={() => setActiveTab('events')}
         emptyText={fr ? 'Aucun événement à afficher.' : 'No events to show.'}
       />
+
+      {isCollectifProfile ? (
+        <CollectifTeamSection
+          team={booker.team}
+          fr={fr}
+          onOpenDj={(m) => navigate('djProfile', { djId: m.djId, djName: m.name })}
+          onContact={contactUrl ? () => Linking.openURL(contactUrl) : null}
+        />
+      ) : null}
 
       <View style={[pp.sectionHeader, { marginTop: Spacing.xl }]}>
         <NoxText variant="titleSecondary" style={pp.sectionTitle}>
@@ -300,6 +364,7 @@ export default function BookerProfilePage() {
           </View>
         ) : null}
       </View>
+      {renderMediaStrip()}
       <PublicProfileSignature quote={quote} name={displayName} variant="orga" />
     </View>
   );
@@ -398,6 +463,7 @@ export default function BookerProfilePage() {
           onFollowPress={handleFollowToggle}
           shareMessage={fr ? `Découvre ${displayName} sur NOX` : `Discover ${displayName} on NOX`}
           extraActions={extraActions}
+          primaryAction={primaryAction}
           fallbackIcon="calendar"
         />
 
@@ -418,17 +484,27 @@ export default function BookerProfilePage() {
           {activeTab === 'events' ? renderEvents() : null}
           {activeTab === 'media' ? (
             <View>
-              <View style={pp.emptyStateCard}>
-                <Ionicons name="images-outline" size={28} color={Colors.primary} />
-                <NoxText variant="form" style={{ textAlign: 'center' }}>
-                  {fr ? 'Aucun média' : 'No media'}
-                </NoxText>
-                <NoxText variant="secondary" style={{ textAlign: 'center' }}>
-                  {fr
-                    ? 'Les médias organisateur ne sont pas encore exposés sur ce profil.'
-                    : 'Organizer media is not available on this profile yet.'}
-                </NoxText>
-              </View>
+              {media.length > 0 ? (
+                <View style={pp.mediaGrid}>
+                  {media.map((m) => (
+                    <TouchableOpacity key={m.id} style={pp.mediaThumb} onPress={openMedia} activeOpacity={0.85}>
+                      <Image source={{ uri: normalizeMediaUrl(m.imageUrl) }} style={pp.mediaThumbImage} />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : (
+                <View style={pp.emptyStateCard}>
+                  <Ionicons name="images-outline" size={28} color={Colors.primary} />
+                  <NoxText variant="form" style={{ textAlign: 'center' }}>
+                    {fr ? 'Aucun média' : 'No media'}
+                  </NoxText>
+                  <NoxText variant="secondary" style={{ textAlign: 'center' }}>
+                    {fr
+                      ? 'Les photos publiées dans le fil apparaissent ici.'
+                      : 'Photos posted to the feed show up here.'}
+                  </NoxText>
+                </View>
+              )}
               <PublicProfileSignature quote={quote} name={displayName} variant="orga" />
             </View>
           ) : null}
@@ -451,7 +527,62 @@ export default function BookerProfilePage() {
         </View>
       </ScrollView>
 
-      {toast.visible ? (
+      <Modal
+        visible={joinOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => {
+          setJoinOpen(false);
+          loadAdhesionState();
+        }}
+      >
+        <Pressable
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }}
+          onPress={() => {
+            setJoinOpen(false);
+            loadAdhesionState();
+          }}
+        />
+        <SafeAreaView
+          edges={['bottom']}
+          style={{
+            backgroundColor: Colors.background,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            paddingHorizontal: Spacing.lg,
+            paddingBottom: Spacing.lg,
+            maxHeight: '85%',
+          }}
+        >
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {user?.token && booker?.id ? (
+              <CollectifJoinCard
+                bookerId={booker.id}
+                collectifName={displayName}
+                token={user.token}
+                fr={fr}
+                showError={showError}
+                showSuccess={(msg) => {
+                  showSuccess(msg);
+                  loadAdhesionState();
+                }}
+              />
+            ) : null}
+            <NoxButton
+              variant="ghost"
+              label={fr ? 'Fermer' : 'Close'}
+              onPress={() => {
+                setJoinOpen(false);
+                loadAdhesionState();
+              }}
+              style={{ marginTop: Spacing.sm }}
+            />
+          </ScrollView>
+        </SafeAreaView>
+        {toast.visible ? <Toast message={toast.message} type={toast.type} onHide={hideToast} /> : null}
+      </Modal>
+
+      {toast.visible && !joinOpen ? (
         <Toast message={toast.message} type={toast.type} onHide={hideToast} />
       ) : null}
     </View>

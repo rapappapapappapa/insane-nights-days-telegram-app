@@ -212,6 +212,7 @@ model UserDj {
   ratings                DjRating[]
   feedPosts              FeedPost[]
   followers              FollowDj[]
+  collectifTeams         CollectifTeamMember[]
   user                   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
@@ -251,6 +252,7 @@ model UserBooker {
   /// Ancien réglage saisi dans NOX, plus utilisé
   helloAssoAdhesionPriceCents Int?
   collectifMemberships  CollectifMembership[]
+  collectifTeam         CollectifTeamMember[]
   events                Event[]
   feedPosts             FeedPost[]
   followers             FollowBooker[]
@@ -953,6 +955,24 @@ model TicketResale {
   @@index([eventId, status])
   @@index([ticketId])
   @@index([sellerId])
+}
+
+/// Membre affiché sur le profil public d’un collectif (bureau, DJs, bénévoles). Les DJs peuvent pointer vers leur profil NOX.
+model CollectifTeamMember {
+  id        String     @id @default(uuid())
+  bookerId  String
+  /// BUREAU | DJ | BENEVOLE
+  group     String
+  name      String
+  /// Rôle affiché : Président, Techno, Accueil…
+  role      String?
+  djId      String?
+  position  Int        @default(0)
+  createdAt DateTime   @default(now())
+  booker    UserBooker @relation(fields: [bookerId], references: [id], onDelete: Cascade)
+  dj        UserDj?    @relation(fields: [djId], references: [id], onDelete: SetNull)
+
+  @@index([bookerId, group])
 }
 
 /// Adhésion d’un profil Communauté à un collectif (booker `Collectif`), payée via HelloAsso.

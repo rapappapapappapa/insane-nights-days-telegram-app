@@ -14,6 +14,7 @@ const {
   membershipValidUntil,
 } = require('../utils/helloAsso');
 const { notifyUsers } = require('../utils/appNotifications');
+const { TEAM_GROUPS, TEAM_MAX, teamInclude, formatTeamMember, groupTeam } = require('../utils/collectifTeam');
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,149}$/;
 const ORDERS_LOOKBACK_MS = 400 * 24 * 60 * 60 * 1000;
@@ -194,6 +195,81 @@ module.exports = function registerCollectifRoutes(app, deps) {
       return res.json({ success: true, message: 'Réglages enregistrés.' });
     } catch (error) {
       console.error('Erreur maj réglages collectif:', error);
+      return res.status(500).json({ success: false, message: 'Erreur serveur' });
+    }
+  });
+
+  /** Équipe du collectif connecté. @route GET /api/booker/me/collectif-team */
+  app.get('/api/booker/me/collectif-team', authenticateToken, async (req, res) => {
+    try {
+      const booker = await prisma.userBooker.findFirst({ where: { userId: req.user.id }, select: { id: true } });
+      if (!booker) return res.status(404).json({ success: false, message: 'Profil organisateur introuvable.' });
+      const rows = await prisma.collectifTeamMember.findMany({ where: { bookerId: booker.id }, include: teamInclude });
+      return res.json({ success: true, team: groupTeam(rows) });
+    } catch (error) {
+      console.error('Erreur équipe collectif:', error);
+      return res.status(500).json({ success: false, message: 'Erreur serveur' });
+    }
+  });
+
+  /**
+   * Ajoute un membre. DJ : `djId` d’un profil DJ NOX (nom et photo repris du profil) ou nom libre.
+   * @route POST /api/booker/me/collectif-team body: { group, name, role, djId }
+   */
+  app.post('/api/booker/me/collectif-team', authenticateToken, async (req, res) => {
+    try {
+      const booker = await prisma.userBooker.findFirst({ where: { userId: req.user.id } });
+      if (!booker) return res.status(404).json({ success: false, message: 'Profil organisateur introuvable.' });
+      if (!isCollectif(booker)) {
+        return res.status(403).json({ success: false, message: 'Réservé aux organisateurs de type Collectif.' });
+      }
+      const group = String(req.body?.group || '').toUpperCase();
+      if (!TEAM_GROUPS.includes(group)) return res.status(400).json({ success: false, message: 'Groupe invalide.' });
+      const role = String(req.body?.role || '').trim().slice(0, 40) || null;
+      let name = String(req.body?.name || '').trim().slice(0, 60);
+      let djId = null;
+      if (group === 'DJ' && req.body?.djId) {
+        const dj = await prisma.userDj.findUnique({ where: { id: String(req.body.djId) }, select: { id: true, artistName: true } });
+        if (!dj) return res.status(404).json({ success: false, message: 'Profil DJ introuvable.' });
+        djId = dj.id;
+        name = dj.artistName;
+      }
+      if (!name) return res.status(400).json({ success: false, message: 'Indique un nom.' });
+      const count = await prisma.collectifTeamMember.count({ where: { bookerId: booker.id } });
+      if (count >= TEAM_MAX) {
+        return res.status(400).json({ success: false, message: `${TEAM_MAX} membres maximum.` });
+      }
+      if (djId && (await prisma.collectifTeamMember.findFirst({ where: { bookerId: booker.id, djId } }))) {
+        return res.status(400).json({ success: false, message: 'Ce DJ fait déjà partie du collectif.' });
+      }
+      const last = await prisma.collectifTeamMember.findFirst({
+        where: { bookerId: booker.id, group },
+        orderBy: { position: 'desc' },
+        select: { position: true },
+      });
+      const created = await prisma.collectifTeamMember.create({
+        data: { bookerId: booker.id, group, name, role, djId, position: (last?.position ?? -1) + 1 },
+        include: teamInclude,
+      });
+      return res.json({ success: true, member: formatTeamMember(created) });
+    } catch (error) {
+      console.error('Erreur ajout membre collectif:', error);
+      return res.status(500).json({ success: false, message: 'Erreur serveur' });
+    }
+  });
+
+  /** @route DELETE /api/booker/me/collectif-team/:memberId */
+  app.delete('/api/booker/me/collectif-team/:memberId', authenticateToken, async (req, res) => {
+    try {
+      const booker = await prisma.userBooker.findFirst({ where: { userId: req.user.id }, select: { id: true } });
+      if (!booker) return res.status(404).json({ success: false, message: 'Profil organisateur introuvable.' });
+      const removed = await prisma.collectifTeamMember.deleteMany({
+        where: { id: req.params.memberId, bookerId: booker.id },
+      });
+      if (removed.count === 0) return res.status(404).json({ success: false, message: 'Membre introuvable.' });
+      return res.json({ success: true });
+    } catch (error) {
+      console.error('Erreur retrait membre collectif:', error);
       return res.status(500).json({ success: false, message: 'Erreur serveur' });
     }
   });

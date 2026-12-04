@@ -2,6 +2,7 @@
  * Abonnements DJ / Booker / Lieu et profil booker public.
  */
 const prisma = require('../../lib/prisma');
+const { teamInclude, groupTeam } = require('../../utils/collectifTeam');
 
 module.exports = function registerFollowRoutes(app, deps) {
   const { authenticateToken } = deps;
@@ -82,7 +83,7 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
       price: true,
       venue: { select: { venueName: true, city: true } },
     };
-    const [eventsCount, upcomingEvents, pastEvents, followingCounts, membersCount] = await Promise.all([
+    const [eventsCount, upcomingEvents, pastEvents, followingCounts, membersCount, teamRows, mediaPosts] = await Promise.all([
       prisma.event.count({ where: { bookerId, publishedOnFeed: true } }),
       prisma.event.findMany({
         where: { bookerId, publishedOnFeed: true, status: { not: 'FINISHED' } },
@@ -106,6 +107,15 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
             where: { bookerId, status: 'ACTIVE', OR: [{ validUntil: null }, { validUntil: { gt: now } }] },
           })
         : Promise.resolve(null),
+      isCollectif
+        ? prisma.collectifTeamMember.findMany({ where: { bookerId }, include: teamInclude })
+        : Promise.resolve([]),
+      prisma.feedPost.findMany({
+        where: { bookerId, imageUrl: { not: null }, originalPostId: null },
+        orderBy: { createdAt: 'desc' },
+        take: 24,
+        select: { id: true, imageUrl: true, createdAt: true },
+      }),
     ]);
     const getRequestBaseUrl = () => {
       const publicUrl = process.env.PUBLIC_URL;
@@ -145,6 +155,8 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
         followersCount: booker._count.followers,
         followingCount: followingCounts.reduce((a, b) => a + b, 0),
         membersCount,
+        team: isCollectif ? groupTeam(teamRows, normalizeImageUrl) : null,
+        media: mediaPosts.map((m) => ({ id: m.id, imageUrl: normalizeImageUrl(m.imageUrl), createdAt: m.createdAt })),
         upcomingEvents: upcomingEvents.map((e) => ({ ...e, image: normalizeImageUrl(e.image) })),
         pastEvents: pastEvents.map((e) => ({ ...e, image: normalizeImageUrl(e.image) })),
       },

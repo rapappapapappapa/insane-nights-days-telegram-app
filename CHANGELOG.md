@@ -6,6 +6,12 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ## Semaine du 1 au 4 décembre 2026
 
+### Ajouté (collectifs — membres, bouton Adhérer, médias)
+- Bouton **« Adhérer au collectif »** dans l’en-tête du profil public (« Membre du collectif » une fois membre) : ouvre une fenêtre avec les formules HelloAsso. La carte d’adhésion n’est plus affichée en dessous du profil.
+- Section **« Membres du collectif »** (onglet À propos) : Bureau, DJs du collectif, Bénévoles, avec photo, nom, rôle et « +N » au-delà de 4 ; les DJs présents sur NOX ouvrent leur profil. Carte **« Rejoindre l’aventure »** avec « Nous contacter » (Instagram, sinon site web).
+- Nouvel écran **Membres du collectif** (profil public › bouton du même nom) : ajout par groupe, recherche des DJs NOX, nom libre et rôle, retrait. Table `CollectifTeamMember` (migration `20261204110000_collectif_team`), routes `GET/POST/DELETE /api/booker/me/collectif-team`.
+- **Médias** : les photos publiées dans le fil par l’organisateur remplissent l’onglet Médias et la bande « Médias récents » de l’onglet À propos.
+
 ### Modifié (profil public organisateur — maquette `Nox_Orga_Profil_Public`)
 - `GET /api/booker/:id/public` renvoie les vrais compteurs : followers, abonnements, événements publiés, **adhérents** pour un collectif, ainsi que les soirées à venir et passées (avec le lieu), la ville et la date d’arrivée sur NOX. L’onglet Événements ne dépend plus de la liste générale (qui ne contenait que les soirées à venir de tout le monde) : fini « Aucun événement » avec un compteur à 18.
 - Statistiques façon maquette : Followers, Adhérents (collectifs), Abonnements, Événements organisés ; la note n’apparaît que s’il y en a une. Les profils publics affichent « 0 » au lieu de « — » pour un compteur à zéro.

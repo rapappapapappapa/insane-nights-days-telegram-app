@@ -43,6 +43,8 @@ export default function PublicProfileHero({
   shareMessage,
   onMenuPress,
   extraActions = null,
+  /** Bouton principal au-dessus de « Suivre » : { label, icon, onPress, done } */
+  primaryAction = null,
   fallbackIcon = 'person',
 }) {
   const fr = language === 'fr';
@@ -129,6 +131,20 @@ export default function PublicProfileHero({
               {name || (fr ? 'Profil' : 'Profile')}
             </NoxText>
           </View>
+          {primaryAction ? (
+            <TouchableOpacity
+              style={[styles.primaryActionBtn, primaryAction.done && styles.primaryActionBtnDone]}
+              onPress={primaryAction.onPress}
+              activeOpacity={0.85}
+            >
+              {primaryAction.icon ? (
+                <Ionicons name={primaryAction.icon} size={15} color={Colors.text} />
+              ) : null}
+              <NoxText style={styles.followBtnText} numberOfLines={1}>
+                {primaryAction.label}
+              </NoxText>
+            </TouchableOpacity>
+          ) : null}
           <View style={styles.actionsRow}>
             {showFollow ? (
               <TouchableOpacity

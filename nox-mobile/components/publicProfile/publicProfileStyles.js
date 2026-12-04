@@ -120,6 +120,22 @@ export const publicProfileStyles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.borderSubtle,
   },
+  primaryActionBtn: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 7,
+    borderRadius: Radius.pill,
+    marginBottom: Spacing.sm,
+  },
+  primaryActionBtnDone: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: primaryAlpha(0.6),
+  },
   followBtnText: {
     color: Colors.text,
     fontWeight: '700',

@@ -7,6 +7,16 @@ export function createCollectifsApiMethods({ apiRequest }) {
     updateCollectifSettings: async (token, settings) =>
       apiRequest('/api/booker/me/collectif-settings', { method: 'PUT', body: JSON.stringify(settings) }, token),
 
+    getCollectifTeam: async (token) =>
+      apiRequest('/api/booker/me/collectif-team', { noCache: true }, token),
+
+    /** member : { group: 'BUREAU' | 'DJ' | 'BENEVOLE', name, role, djId } */
+    addCollectifTeamMember: async (token, member) =>
+      apiRequest('/api/booker/me/collectif-team', { method: 'POST', body: JSON.stringify(member) }, token),
+
+    removeCollectifTeamMember: async (token, memberId) =>
+      apiRequest(`/api/booker/me/collectif-team/${memberId}`, { method: 'DELETE' }, token),
+
     getCollectifMembers: async (token) =>
       apiRequest('/api/booker/me/collectif-members', { noCache: true }, token),
 

@@ -428,6 +428,27 @@ app.put('/api/booker/profile', authenticateToken, async (req, res) => {
       bookerType: bookerType.trim(),
     };
     if (pseudo !== undefined) updateData.pseudo = pseudo && String(pseudo).trim() ? String(pseudo).trim() : null;
+    const { bio, website, instagram } = req.body;
+    if (bio !== undefined) updateData.bio = String(bio || '').trim().slice(0, 600) || null;
+    if (website !== undefined) {
+      let site = String(website || '').trim();
+      if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`;
+      if (site && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(site)) {
+        return res.status(400).json({ success: false, message: 'Adresse du site web invalide.' });
+      }
+      updateData.website = site.slice(0, 200) || null;
+    }
+    if (instagram !== undefined) {
+      const handle = String(instagram || '')
+        .trim()
+        .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+        .replace(/^@/, '')
+        .replace(/[/?#].*$/, '');
+      if (handle && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) {
+        return res.status(400).json({ success: false, message: 'Compte Instagram invalide.' });
+      }
+      updateData.instagram = handle || null;
+    }
     // Infos légales : modifiables une seule fois, uniquement quand elles sont vides
     const legalFields = ['companyName', 'address', 'postalCode', 'city', 'country', 'siret'];
     const legalValues = { companyName, address, postalCode, city, country, siret };
@@ -458,6 +479,10 @@ app.put('/api/booker/profile', authenticateToken, async (req, res) => {
         bookerType: updatedBooker.bookerType,
         pseudo: updatedBooker.pseudo,
         profileImage: updatedBooker.profileImage,
+        bannerImage: updatedBooker.bannerImage,
+        bio: updatedBooker.bio,
+        website: updatedBooker.website,
+        instagram: updatedBooker.instagram,
         companyName: updatedBooker.companyName,
         address: updatedBooker.address,
         postalCode: updatedBooker.postalCode,

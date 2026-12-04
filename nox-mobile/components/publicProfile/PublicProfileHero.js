@@ -12,7 +12,7 @@ function formatStat(value) {
   if (value == null || value === '') return null;
   const n = Number(value);
   if (Number.isFinite(n)) {
-    if (n <= 0) return null;
+    if (n < 0) return null;
     if (n >= 1000) {
       const k = n / 1000;
       return `${k >= 10 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, '')}K`;

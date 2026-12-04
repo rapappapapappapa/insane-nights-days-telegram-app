@@ -6,6 +6,11 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ## Semaine du 1 au 4 décembre 2026
 
+### Modifié (profil public organisateur — maquette `Nox_Orga_Profil_Public`)
+- `GET /api/booker/:id/public` renvoie les vrais compteurs : followers, abonnements, événements publiés, **adhérents** pour un collectif, ainsi que les soirées à venir et passées (avec le lieu), la ville et la date d’arrivée sur NOX. L’onglet Événements ne dépend plus de la liste générale (qui ne contenait que les soirées à venir de tout le monde) : fini « Aucun événement » avec un compteur à 18.
+- Statistiques façon maquette : Followers, Adhérents (collectifs), Abonnements, Événements organisés ; la note n’apparaît que s’il y en a une. Les profils publics affichent « 0 » au lieu de « — » pour un compteur à zéro.
+- Nouveaux champs **Présentation**, **Site web** et **Instagram** (tableau de bord › Profil) : la présentation s’affiche sous le nom avec « Voir plus » et dans la citation de l’onglet À propos, le site et Instagram sont cliquables. Migration `20261204100000_booker_public_profile`.
+
 ### Ajouté (collectifs — diagnostic HelloAsso)
 - `GET /api/health` indique `helloAssoConfigured` et l’API utilisée (`sandbox` ou `production`).
 - `GET /api/collectifs/:bookerId/adhesion` (sans connexion) : formules HelloAsso d’un collectif, avec `formError` si le formulaire n’a pas pu être lu (clés refusées, lien faux…).

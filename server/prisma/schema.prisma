@@ -235,6 +235,10 @@ model UserBooker {
   profileImage          String?
   /// Photo de couverture du profil public
   bannerImage           String?
+  /// Profil public : présentation, site web, compte Instagram (sans @)
+  bio                   String?
+  website               String?
+  instagram             String?
   pseudo                String?
   /// Articles que le booker propose habituellement à la location [{ id?, label, qty }]
   rentalEquipmentInventory Json?

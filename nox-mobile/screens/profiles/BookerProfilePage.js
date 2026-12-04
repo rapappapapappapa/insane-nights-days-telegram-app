@@ -94,28 +94,10 @@ export default function BookerProfilePage() {
       const res = await api.getBookerProfileById(bookerId);
       if (res?.success && res.booker) {
         setBooker(res.booker);
-        let list =
-          res.booker.upcomingEvents ||
-          res.events ||
-          res.booker.events ||
-          [];
-        if (!Array.isArray(list) || list.length === 0) {
-          try {
-            const eventsRes = await api.getEvents();
-            const all = eventsRes?.events || eventsRes?.data || [];
-            if (Array.isArray(all)) {
-              list = all.filter(
-                (e) =>
-                  e.bookerId === bookerId ||
-                  e.booker?.id === bookerId ||
-                  e.organizerId === bookerId,
-              );
-            }
-          } catch {
-            list = [];
-          }
-        }
-        setEvents(Array.isArray(list) ? list : []);
+        setEvents([
+          ...(res.booker.upcomingEvents || []).map((e) => ({ ...e, past: false })),
+          ...(res.booker.pastEvents || []).map((e) => ({ ...e, past: true })),
+        ]);
       } else {
         setBooker(null);
       }
@@ -150,23 +132,17 @@ export default function BookerProfilePage() {
   };
 
   const { upcomingItems, pastItems } = useMemo(() => {
-    const now = Date.now();
     const mapped = (events || []).map((event) => ({
       id: event.id,
+      past: event.past,
       title: event.title,
       date: event.date,
-      location: event.venue?.venueName || event.location || event.city,
-      image: event.image || event.coverImage,
+      location: [event.venue?.venueName || event.location, event.venue?.city].filter(Boolean).join(', '),
+      image: event.image,
       tags: [event.genre].filter(Boolean),
       onPress: () => navigate('eventDetail', { eventId: event.id }),
     }));
-    const upcoming = mapped
-      .filter((e) => e.date && new Date(e.date).getTime() >= now - 12 * 60 * 60 * 1000)
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-    const past = mapped
-      .filter((e) => e.date && new Date(e.date).getTime() < now - 12 * 60 * 60 * 1000)
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
-    return { upcomingItems: upcoming, pastItems: past };
+    return { upcomingItems: mapped.filter((e) => !e.past), pastItems: mapped.filter((e) => e.past) };
   }, [events, navigate]);
 
   if (loading) {
@@ -203,30 +179,29 @@ export default function BookerProfilePage() {
     (fr ? 'Organisateur' : 'Organizer');
   const cityLine = [booker.city, booker.country].filter(Boolean).join(', ');
   const typeLabel = bookerTypeLabel(booker.bookerType, fr);
-  const metaLine = [fr ? 'Organisateur' : 'Organizer', typeLabel, booker.city]
-    .filter(Boolean)
-    .join(' • ');
+  const metaLine = [fr ? 'Organisateur' : 'Organizer', typeLabel, fr ? 'Événements' : 'Events'].join(' • ');
   const rating =
     booker.averageRatingGlobal != null && Number(booker.averageRatingGlobal) > 0
       ? `${Number(booker.averageRatingGlobal).toFixed(1)} ★`
       : null;
 
   const stats = [
-    { label: fr ? 'Followers' : 'Followers', value: booker.followersCount, force: true },
-    { label: fr ? 'Abonnements' : 'Following', value: booker.followingCount, force: true },
-    {
-      label: fr ? 'Événements' : 'Events',
-      value: booker.eventsCount ?? events.length ?? null,
-      force: true,
-    },
-    { label: fr ? 'Note' : 'Rating', value: rating, force: true },
-  ];
+    { label: 'Followers', value: booker.followersCount ?? 0, force: true },
+    booker.membersCount != null
+      ? { label: fr ? 'Adhérents' : 'Members', value: booker.membersCount, force: true }
+      : null,
+    { label: fr ? 'Abonnements' : 'Following', value: booker.followingCount ?? 0, force: true },
+    { label: fr ? 'Événements organisés' : 'Events hosted', value: booker.eventsCount ?? 0, force: true },
+    rating ? { label: fr ? 'Note moyenne' : 'Average rating', value: rating, force: true } : null,
+  ].filter(Boolean);
+  const sinceYear = booker.createdAt ? new Date(booker.createdAt).getFullYear() : null;
+  const websiteUrl = booker.website || null;
+  const instagramHandle = booker.instagram || null;
 
   const isOwn = !!(user?.id && booker.userId === user.id);
   const showFollow = !!user?.token && !isOwn;
   const quote =
     booker.bio ||
-    booker.description ||
     (fr
       ? 'Des lieux, des gens, des sons, une même vision.'
       : 'Places, people, sounds — one vision.');
@@ -287,29 +262,37 @@ export default function BookerProfilePage() {
               </NoxText>
             </View>
           ) : null}
-          {booker.website ? (
-            <TouchableOpacity style={pp.aboutRow} onPress={() => Linking.openURL(booker.website)}>
+          {sinceYear ? (
+            <View style={pp.aboutRow}>
+              <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+              <NoxText variant="secondary" style={pp.aboutRowText}>
+                {fr ? `Sur NOX depuis ${sinceYear}` : `On NOX since ${sinceYear}`}
+              </NoxText>
+            </View>
+          ) : null}
+          {websiteUrl ? (
+            <TouchableOpacity style={pp.aboutRow} onPress={() => Linking.openURL(websiteUrl)}>
               <Ionicons name="globe-outline" size={16} color={Colors.primary} />
-              <NoxText style={[pp.aboutRowText, { color: Colors.primary }]}>
-                {booker.website.replace(/^https?:\/\//, '')}
+              <NoxText style={[pp.aboutRowText, { color: Colors.primary }]} numberOfLines={1}>
+                {websiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
               </NoxText>
             </TouchableOpacity>
           ) : null}
-          {booker.instagramUrl ? (
+          {instagramHandle ? (
             <TouchableOpacity
               style={pp.aboutRow}
-              onPress={() => Linking.openURL(booker.instagramUrl)}
+              onPress={() => Linking.openURL(`https://instagram.com/${instagramHandle}`)}
             >
               <Ionicons name="logo-instagram" size={16} color={Colors.primary} />
-              <NoxText style={[pp.aboutRowText, { color: Colors.primary }]}>Instagram</NoxText>
+              <NoxText style={[pp.aboutRowText, { color: Colors.primary }]}>@{instagramHandle}</NoxText>
             </TouchableOpacity>
           ) : null}
         </View>
-        {booker.bio || booker.description ? (
+        {booker.bio ? (
           <View style={pp.quoteCard}>
             <NoxText style={pp.quoteMark}>“</NoxText>
             <NoxText variant="secondary" style={pp.quoteText} numberOfLines={6}>
-              {booker.bio || booker.description}
+              {booker.bio}
             </NoxText>
             <NoxText variant="secondary" style={pp.quoteAttr}>
               — {displayName}
@@ -402,12 +385,12 @@ export default function BookerProfilePage() {
         <PublicProfileHero
           language={language}
           onBack={goBack}
-          bannerImage={booker.bannerImage || booker.coverImage}
+          bannerImage={booker.bannerImage}
           profileImage={booker.profileImage}
           name={displayName}
           metaLine={metaLine}
           locationLine={cityLine}
-          bio={booker.bio || booker.description}
+          bio={booker.bio}
           stats={stats}
           showFollow={showFollow}
           following={following}

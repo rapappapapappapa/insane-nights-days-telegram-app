@@ -114,6 +114,46 @@ export default function BookerProfilSection(props) {
                         placeholder={language === 'fr' ? 'Ex: parano69100' : 'e.g. parano69100'}
                         placeholderTextColor="rgba(255,255,255,0.4)"
                       />
+
+                      <Text style={styles.inputLabel}>
+                        {language === 'fr' ? 'Présentation (profil public)' : 'About (public profile)'}
+                      </Text>
+                      <TextInput
+                        style={[styles.input, { minHeight: 96, textAlignVertical: 'top' }]}
+                        value={profileForm.bio}
+                        onChangeText={(v) => setProfileForm((p) => ({ ...p, bio: v }))}
+                        placeholder={
+                          language === 'fr'
+                            ? 'Qui êtes-vous, quel son, quelles soirées…'
+                            : 'Who you are, your sound, your events…'
+                        }
+                        placeholderTextColor="rgba(255,255,255,0.4)"
+                        multiline
+                        maxLength={600}
+                      />
+
+                      <Text style={styles.inputLabel}>{language === 'fr' ? 'Site web' : 'Website'}</Text>
+                      <TextInput
+                        style={styles.input}
+                        value={profileForm.website}
+                        onChangeText={(v) => setProfileForm((p) => ({ ...p, website: v }))}
+                        placeholder="www.mon-collectif.fr"
+                        placeholderTextColor="rgba(255,255,255,0.4)"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        keyboardType="url"
+                      />
+
+                      <Text style={styles.inputLabel}>Instagram</Text>
+                      <TextInput
+                        style={styles.input}
+                        value={profileForm.instagram}
+                        onChangeText={(v) => setProfileForm((p) => ({ ...p, instagram: v }))}
+                        placeholder="@mon.collectif"
+                        placeholderTextColor="rgba(255,255,255,0.4)"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                      />
     
                       <Text style={styles.inputLabel}>{language === 'fr' ? 'Nom' : 'Last Name'}</Text>
                       <TextInput

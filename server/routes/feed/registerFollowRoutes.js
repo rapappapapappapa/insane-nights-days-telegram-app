@@ -62,13 +62,51 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
       where: { id: bookerId },
       include: {
         _count: {
-          select: { events: true, feedPosts: true },
+          select: { feedPosts: true, followers: true },
         },
       },
     });
     if (!booker) {
       return res.status(404).json({ success: false, message: 'Profil Booker non trouvé.' });
     }
+    const isCollectif = String(booker.bookerType || '').toLowerCase() === 'collectif';
+    const now = new Date();
+    const eventSelect = {
+      id: true,
+      title: true,
+      date: true,
+      time: true,
+      location: true,
+      genre: true,
+      image: true,
+      price: true,
+      venue: { select: { venueName: true, city: true } },
+    };
+    const [eventsCount, upcomingEvents, pastEvents, followingCounts, membersCount] = await Promise.all([
+      prisma.event.count({ where: { bookerId, publishedOnFeed: true } }),
+      prisma.event.findMany({
+        where: { bookerId, publishedOnFeed: true, status: { not: 'FINISHED' } },
+        orderBy: { date: 'asc' },
+        take: 12,
+        select: eventSelect,
+      }),
+      prisma.event.findMany({
+        where: { bookerId, publishedOnFeed: true, status: 'FINISHED' },
+        orderBy: { date: 'desc' },
+        take: 12,
+        select: eventSelect,
+      }),
+      Promise.all([
+        prisma.followDj.count({ where: { followerId: booker.userId } }),
+        prisma.followBooker.count({ where: { followerId: booker.userId } }),
+        prisma.followVenue.count({ where: { followerId: booker.userId } }),
+      ]),
+      isCollectif
+        ? prisma.collectifMembership.count({
+            where: { bookerId, status: 'ACTIVE', OR: [{ validUntil: null }, { validUntil: { gt: now } }] },
+          })
+        : Promise.resolve(null),
+    ]);
     const getRequestBaseUrl = () => {
       const publicUrl = process.env.PUBLIC_URL;
       if (publicUrl) return publicUrl.replace(/\/$/, '');
@@ -96,8 +134,19 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
         bookerType: booker.bookerType,
         profileImage: normalizeImageUrl(booker.profileImage),
         bannerImage: normalizeImageUrl(booker.bannerImage),
-        eventsCount: booker._count.events,
+        city: booker.city,
+        country: booker.country,
+        bio: booker.bio,
+        website: booker.website,
+        instagram: booker.instagram,
+        createdAt: booker.createdAt,
+        eventsCount,
         postsCount: booker._count.feedPosts,
+        followersCount: booker._count.followers,
+        followingCount: followingCounts.reduce((a, b) => a + b, 0),
+        membersCount,
+        upcomingEvents: upcomingEvents.map((e) => ({ ...e, image: normalizeImageUrl(e.image) })),
+        pastEvents: pastEvents.map((e) => ({ ...e, image: normalizeImageUrl(e.image) })),
       },
     });
   } catch (error) {

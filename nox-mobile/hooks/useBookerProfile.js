@@ -8,6 +8,9 @@ export function useBookerProfile({ user, language, showError, showSuccess }) {
     const [savingProfile, setSavingProfile] = useState(false);
     const [profileForm, setProfileForm] = useState({
       pseudo: '',
+      bio: '',
+      website: '',
+      instagram: '',
       nom: '',
       prenom: '',
       phonePro: '',
@@ -33,6 +36,9 @@ export function useBookerProfile({ user, language, showError, showSuccess }) {
           setBookerProfile(response.profile);
           setProfileForm({
             pseudo: response.profile.pseudo || '',
+            bio: response.profile.bio || '',
+            website: response.profile.website || '',
+            instagram: response.profile.instagram || '',
             nom: response.profile.nom || '',
             prenom: response.profile.prenom || '',
             phonePro: response.profile.phonePro || '',
@@ -81,7 +87,8 @@ export function useBookerProfile({ user, language, showError, showSuccess }) {
           profileForm.phonePro,
           profileForm.bookerType,
           profileForm.pseudo || null,
-          legalFields
+          legalFields,
+          { bio: profileForm.bio, website: profileForm.website, instagram: profileForm.instagram }
         );
         if (response?.success) {
           showSuccess(language === 'fr' ? 'Profil mis à jour avec succès.' : 'Profile updated successfully.');

@@ -54,7 +54,8 @@ Code écrans : `nox-mobile/screens/` (+ composants `components/`).
 | Apple / Google Wallet | 🟡 **code prêt**, inactif sans certificats Railway |
 | Checkout NOX unifié (écran Figma) | ➖ pas de planche ; flow checkoutOnly OK |
 | Bookmarks / stories bar | ❌ hors scope / P3 |
-| HelloAsso payant | 🟡 gratuites OK ; payant derrière clés API |
+| HelloAsso | ✅ formules lues sur HelloAsso (déc.) ; badge « Membre » des autres assos = accès partenaire |
+| Profil public orga (`Nox_Orga_Profil_Public`) | 🟡 couverture, stats, adhérents, événements, présentation / site / Instagram (déc.) ; manquent bouton « Adhérer » dans l’en-tête, membres du collectif (bureau, DJs, bénévoles), médias, avis |
 
 ---
 

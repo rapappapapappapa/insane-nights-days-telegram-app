@@ -71,7 +71,8 @@ export function createProfilesApiMethods({ apiRequest, getMimeType, getFileName,
   },
 
   // ✅ AJOUT: Mettre à jour le profil Booker
-  updateBookerProfile: async (token, nom, prenom, phonePro, bookerType, pseudo = null, legalFields = {}) => {
+  /** `publicFields` : { bio, website, instagram } affichés sur le profil public. */
+  updateBookerProfile: async (token, nom, prenom, phonePro, bookerType, pseudo = null, legalFields = {}, publicFields = {}) => {
     if (!token) {
       throw new Error('Token d\'authentification requis.');
     }
@@ -82,6 +83,9 @@ export function createProfilesApiMethods({ apiRequest, getMimeType, getFileName,
     if (legalFields.city !== undefined) body.city = legalFields.city;
     if (legalFields.country !== undefined) body.country = legalFields.country;
     if (legalFields.siret !== undefined) body.siret = legalFields.siret;
+    for (const key of ['bio', 'website', 'instagram']) {
+      if (publicFields[key] !== undefined) body[key] = publicFields[key];
+    }
     return apiRequest(
       API_CONFIG.ENDPOINTS.BOOKER_PROFILE,
       { method: 'PUT', body: JSON.stringify(body) },

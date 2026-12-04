@@ -6,6 +6,10 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ## Semaine du 1 au 4 décembre 2026
 
+### Ajouté (collectifs — diagnostic HelloAsso)
+- `GET /api/health` indique `helloAssoConfigured` et l’API utilisée (`sandbox` ou `production`).
+- `GET /api/collectifs/:bookerId/adhesion` (sans connexion) : formules HelloAsso d’un collectif, avec `formError` si le formulaire n’a pas pu être lu (clés refusées, lien faux…).
+
 ### Modifié (mobile — hub lieu)
 - Le hub lieu reprend la carte de `Dashboard_lieu_pro` : followers, événements accueillis, note. Les statistiques tiennent sur une ligne (accueillis, places, note, demandes), sans pourcentages inventés. Le lieu ne crée toujours pas d’événement : cet outil de la maquette n’est pas ajouté.
 - `GET /api/user/venue/profile` renvoie `followersCount` et `averageRatingGlobal`.

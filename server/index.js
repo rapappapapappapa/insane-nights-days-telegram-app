@@ -125,8 +125,13 @@ app.get('/api/health', async (req, res) => {
   try {
     const { isConfigured, getProvider } = require('./utils/mailer');
     emailConfigured = isConfigured();
+    const { isHelloAssoConfigured } = require('./utils/helloAsso');
     const payload = { success: true, status: 'ok', db: dbOk, emailConfigured };
     if (emailConfigured) payload.emailProvider = getProvider();
+    payload.helloAssoConfigured = isHelloAssoConfigured();
+    if (payload.helloAssoConfigured) {
+      payload.helloAssoApi = String(process.env.HELLOASSO_API_BASE || '').includes('sandbox') || !process.env.HELLOASSO_API_BASE ? 'sandbox' : 'production';
+    }
     res.json(payload);
   } catch {
     res.json({ success: true, status: 'ok', db: dbOk, emailConfigured: false });

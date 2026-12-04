@@ -21,7 +21,7 @@ Maquettes locales : [`design-figma/`](design-figma/) · écarts : [`ECARTS_FIGMA
 - [x] **QA code features nov.** : statut des événements recalculé sur l'heure réelle, clôture auto des reventes, notifs vendeurs en revente (26 nov.).
 - [ ] **QA sur téléphone** : suivre [`PARCOURS_TEST_NOV.md`](PARCOURS_TEST_NOV.md) (transfert, revente, jour J, notifs, Prévus, achat, collectifs).
 - [ ] **Parcours test V1** : [`PARCOURS_TEST_V1.md`](PARCOURS_TEST_V1.md).
-- [ ] **Resend** : `RESEND_API_KEY` + `RESEND_FROM` sur Railway — nécessaire pour les emails de billet (code prêt) et de contrat.
+- [x] **Resend** : configuré sur Railway (`/api/health` → `emailProvider: resend`).
 
 ### Suite produit *(hors HelloAsso)*
 
@@ -33,4 +33,4 @@ Maquettes locales : [`design-figma/`](design-figma/) · écarts : [`ECARTS_FIGMA
 
 ### Hors scope immédiat
 
-- [ ] **HelloAsso payant** : clés API + `HELLOASSO_ENABLED` (gratuites OK).
+- [ ] **HelloAsso** : formules lues sur le formulaire d’adhésion du collectif (code prêt). Vérifier `helloAssoConfigured` dans `/api/health` et `GET /api/collectifs/:id/adhesion` ; badge « Membre » pour d’autres assos que la nôtre = accès partenaire HelloAsso.

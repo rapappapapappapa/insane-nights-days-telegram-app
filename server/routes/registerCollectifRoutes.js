@@ -226,6 +226,36 @@ module.exports = function registerCollectifRoutes(app, deps) {
     }
   });
 
+  /**
+   * Formules HelloAsso d’un collectif, sans connexion (aperçu web, diagnostic).
+   * `formError` : raison si le formulaire n’a pas pu être lu (ex. « HelloAsso token 401 »).
+   * @route GET /api/collectifs/:bookerId/adhesion
+   */
+  app.get('/api/collectifs/:bookerId/adhesion', async (req, res) => {
+    try {
+      const booker = await prisma.userBooker.findUnique({ where: { id: req.params.bookerId } });
+      if (!booker) return res.status(404).json({ success: false, message: 'Collectif introuvable.' });
+      const adhesion = adhesionInfo(booker);
+      let form = null;
+      let formError = null;
+      if (adhesion.enabled && isHelloAssoConfigured()) {
+        try {
+          form = await getMembershipForm(booker.helloAssoOrganizationSlug, booker.helloAssoAdhesionFormSlug);
+        } catch (error) {
+          formError = String(error?.message || 'network');
+        }
+      }
+      return res.json({
+        success: true,
+        adhesion: { ...adhesion, title: form?.title || 'Adhésion', url: form?.url || adhesion.url, tiers: form?.tiers || [] },
+        formError,
+      });
+    } catch (error) {
+      console.error('Erreur adhésion publique collectif:', error);
+      return res.status(500).json({ success: false, message: 'Erreur serveur' });
+    }
+  });
+
   /** Formules HelloAsso d’un collectif + mon adhésion. @route GET /api/collectifs/:bookerId/membership */
   app.get('/api/collectifs/:bookerId/membership', authenticateToken, async (req, res) => {
     try {

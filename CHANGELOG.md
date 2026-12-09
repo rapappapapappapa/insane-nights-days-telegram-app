@@ -4,7 +4,7 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ---
 
-## Semaine du 1 au 4 décembre 2026
+## Semaine du 8 au 11 décembre 2026
 
 ### Ajouté (collectifs — galerie des adhérents)
 - Section **« Adhérents »** sur le profil public d’un collectif : photo et pseudo des membres actifs **qui ont accepté d’y apparaître** (toucher ouvre leur profil Communauté). Personne n’y figure par défaut.
@@ -14,6 +14,8 @@ Toutes les modifications notables du projet sont documentées par semaine.
 ### Modifié (lieux — centre de notifications unique)
 - Les lieux utilisent désormais le **même centre de notifications** que la communauté : demandes de collaboration, interactions et notifications système dans un seul écran, avec un filtre **« Demandes »**. L’ancien écran séparé « Notifications lieu » est supprimé (la cloche du tableau de bord ouvre le centre unique).
 - Quand un organisateur ajoute un lieu à son événement, le lieu reçoit une **notification et un push** « Nouvelle demande de collaboration » ; toucher le push ouvre les demandes en attente.
+
+## Semaine du 1 au 4 décembre 2026
 
 ### Ajouté (collectifs — membres, bouton Adhérer, médias)
 - Bouton **« Adhérer au collectif »** dans l’en-tête du profil public (« Membre du collectif » une fois membre) : ouvre une fenêtre avec les formules HelloAsso. La carte d’adhésion n’est plus affichée en dessous du profil.

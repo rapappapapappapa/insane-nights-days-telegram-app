@@ -83,7 +83,8 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
       price: true,
       venue: { select: { venueName: true, city: true } },
     };
-    const [eventsCount, upcomingEvents, pastEvents, followingCounts, membersCount, teamRows, mediaPosts] = await Promise.all([
+    const activeMember = { bookerId, status: 'ACTIVE', OR: [{ validUntil: null }, { validUntil: { gt: now } }] };
+    const [eventsCount, upcomingEvents, pastEvents, followingCounts, membersCount, teamRows, mediaPosts, galleryRows] = await Promise.all([
       prisma.event.count({ where: { bookerId, publishedOnFeed: true } }),
       prisma.event.findMany({
         where: { bookerId, publishedOnFeed: true, status: { not: 'FINISHED' } },
@@ -102,11 +103,7 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
         prisma.followBooker.count({ where: { followerId: booker.userId } }),
         prisma.followVenue.count({ where: { followerId: booker.userId } }),
       ]),
-      isCollectif
-        ? prisma.collectifMembership.count({
-            where: { bookerId, status: 'ACTIVE', OR: [{ validUntil: null }, { validUntil: { gt: now } }] },
-          })
-        : Promise.resolve(null),
+      isCollectif ? prisma.collectifMembership.count({ where: activeMember }) : Promise.resolve(null),
       isCollectif
         ? prisma.collectifTeamMember.findMany({ where: { bookerId }, include: teamInclude })
         : Promise.resolve([]),
@@ -116,6 +113,14 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
         take: 24,
         select: { id: true, imageUrl: true, createdAt: true },
       }),
+      isCollectif
+        ? prisma.collectifMembership.findMany({
+            where: { ...activeMember, showOnProfile: true },
+            orderBy: { createdAt: 'asc' },
+            take: 60,
+            select: { community: { select: { id: true, pseudo: true, profileImage: true } } },
+          })
+        : Promise.resolve([]),
     ]);
     const getRequestBaseUrl = () => {
       const publicUrl = process.env.PUBLIC_URL;
@@ -156,6 +161,11 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
         followingCount: followingCounts.reduce((a, b) => a + b, 0),
         membersCount,
         team: isCollectif ? groupTeam(teamRows, normalizeImageUrl) : null,
+        memberGallery: galleryRows.map(({ community: c }) => ({
+          communityId: c.id,
+          pseudo: c.pseudo || 'Membre',
+          profileImage: normalizeImageUrl(c.profileImage),
+        })),
         media: mediaPosts.map((m) => ({ id: m.id, imageUrl: normalizeImageUrl(m.imageUrl), createdAt: m.createdAt })),
         upcomingEvents: upcomingEvents.map((e) => ({ ...e, image: normalizeImageUrl(e.image) })),
         pastEvents: pastEvents.map((e) => ({ ...e, image: normalizeImageUrl(e.image) })),

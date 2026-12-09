@@ -6,6 +6,11 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ## Semaine du 1 au 4 décembre 2026
 
+### Ajouté (collectifs — galerie des adhérents)
+- Section **« Adhérents »** sur le profil public d’un collectif : photo et pseudo des membres actifs **qui ont accepté d’y apparaître** (toucher ouvre leur profil Communauté). Personne n’y figure par défaut.
+- Chaque membre choisit : interrupteur « Apparaître dans la galerie des adhérents » dans **Mes adhésions**, ou bouton « Apparaître dans la galerie » / « Me retirer de la galerie » directement sur le profil du collectif.
+- Colonne `CollectifMembership.showOnProfile` (migration `20261204120000_collectif_member_gallery`), route `PUT /api/user/me/collectif-memberships/:id/visibility`, champ `memberGallery` dans `GET /api/booker/:id/public`.
+
 ### Modifié (lieux — centre de notifications unique)
 - Les lieux utilisent désormais le **même centre de notifications** que la communauté : demandes de collaboration, interactions et notifications système dans un seul écran, avec un filtre **« Demandes »**. L’ancien écran séparé « Notifications lieu » est supprimé (la cloche du tableau de bord ouvre le centre unique).
 - Quand un organisateur ajoute un lieu à son événement, le lieu reçoit une **notification et un push** « Nouvelle demande de collaboration » ; toucher le push ouvre les demandes en attente.

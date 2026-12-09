@@ -988,6 +988,8 @@ model CollectifMembership {
   checkoutIntentId String?       @unique
   helloAssoOrderId String?
   validUntil       DateTime?
+  /// Le membre accepte d’apparaître dans la galerie des adhérents du profil public
+  showOnProfile    Boolean       @default(false)
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
   community        UserCommunity @relation(fields: [communityId], references: [id], onDelete: Cascade)

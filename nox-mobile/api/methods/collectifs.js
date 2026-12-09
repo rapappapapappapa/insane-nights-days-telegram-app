@@ -29,5 +29,13 @@ export function createCollectifsApiMethods({ apiRequest }) {
 
     getMyCollectifMemberships: async (token) =>
       apiRequest('/api/user/me/collectif-memberships', { noCache: true }, token),
+
+    /** Apparaître (ou non) dans la galerie des adhérents du profil public du collectif. */
+    setCollectifMembershipVisibility: async (token, membershipId, showOnProfile) =>
+      apiRequest(
+        `/api/user/me/collectif-memberships/${membershipId}/visibility`,
+        { method: 'PUT', body: JSON.stringify({ showOnProfile }) },
+        token,
+      ),
   };
 }

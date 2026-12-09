@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NoxText, NoxButton } from '../../components/nox';
 import CollectifJoinCard from '../../components/collectifs/CollectifJoinCard';
 import CollectifTeamSection from '../../components/collectifs/CollectifTeamSection';
+import CollectifMemberGallery from '../../components/collectifs/CollectifMemberGallery';
 import { organizerTypeLabel } from '../../utils/organizerTypes';
 import ProfileWallStream from '../../components/community/ProfileWallStream';
 import {
@@ -64,6 +65,7 @@ export default function BookerProfilePage() {
   const [events, setEvents] = useState([]);
   const [eventsFilter, setEventsFilter] = useState('all');
   const [adhesionState, setAdhesionState] = useState(null);
+  const [galleryBusy, setGalleryBusy] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
 
   useEffect(() => {
@@ -102,7 +104,11 @@ export default function BookerProfilePage() {
       const res = await api.getCollectifMembership(user.token, booker.id);
       setAdhesionState(
         res?.success && res.adhesion?.enabled
-          ? { isMember: res.membership?.status === 'ACTIVE' }
+          ? {
+              isMember: res.membership?.status === 'ACTIVE',
+              membershipId: res.membership?.id || null,
+              showOnProfile: !!res.membership?.showOnProfile,
+            }
           : null,
       );
     } catch {
@@ -113,6 +119,22 @@ export default function BookerProfilePage() {
   useEffect(() => {
     loadAdhesionState();
   }, [loadAdhesionState]);
+
+  const toggleGalleryVisibility = async () => {
+    if (!adhesionState?.membershipId || galleryBusy) return;
+    const next = !adhesionState.showOnProfile;
+    setGalleryBusy(true);
+    try {
+      await api.setCollectifMembershipVisibility(user.token, adhesionState.membershipId, next);
+      setAdhesionState((prev) => (prev ? { ...prev, showOnProfile: next } : prev));
+      const res = await api.getBookerProfileById(bookerId);
+      if (res?.success && res.booker) setBooker(res.booker);
+    } catch (e) {
+      showError(e?.message || (fr ? 'Erreur.' : 'Error.'));
+    } finally {
+      setGalleryBusy(false);
+    }
+  };
 
   const fetchBookerProfile = async () => {
     setLoading(true);
@@ -302,6 +324,19 @@ export default function BookerProfilePage() {
           fr={fr}
           onOpenDj={(m) => navigate('djProfile', { djId: m.djId, djName: m.name })}
           onContact={contactUrl ? () => Linking.openURL(contactUrl) : null}
+        />
+      ) : null}
+
+      {isCollectifProfile ? (
+        <CollectifMemberGallery
+          members={booker.memberGallery}
+          fr={fr}
+          onOpenMember={(m) => navigate('communityProfile', { communityId: m.communityId })}
+          viewerToggle={
+            adhesionState?.isMember && adhesionState.membershipId
+              ? { shown: adhesionState.showOnProfile, busy: galleryBusy, onToggle: toggleGalleryVisibility }
+              : null
+          }
         />
       ) : null}
 

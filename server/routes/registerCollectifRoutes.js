@@ -43,6 +43,7 @@ function effectiveMembership(m) {
     amountCents: m.amountCents,
     tierLabel: m.tierLabel || null,
     validUntil: m.validUntil,
+    showOnProfile: Boolean(m.showOnProfile),
   };
 }
 
@@ -416,6 +417,26 @@ module.exports = function registerCollectifRoutes(app, deps) {
       await syncMembershipFromHelloAsso({ booker, communityId, email: user.email });
     } catch (error) {
       console.error('[HELLOASSO WEBHOOK]', error?.message || error);
+    }
+  });
+
+  /**
+   * Le membre choisit d’apparaître (ou non) dans la galerie des adhérents du collectif.
+   * @route PUT /api/user/me/collectif-memberships/:id/visibility body: { showOnProfile }
+   */
+  app.put('/api/user/me/collectif-memberships/:id/visibility', authenticateToken, async (req, res) => {
+    try {
+      const community = await prisma.userCommunity.findFirst({ where: { userId: req.user.id }, select: { id: true } });
+      if (!community) return res.status(404).json({ success: false, message: 'Adhésion introuvable.' });
+      const updated = await prisma.collectifMembership.updateMany({
+        where: { id: req.params.id, communityId: community.id },
+        data: { showOnProfile: req.body?.showOnProfile === true },
+      });
+      if (updated.count === 0) return res.status(404).json({ success: false, message: 'Adhésion introuvable.' });
+      return res.json({ success: true, showOnProfile: req.body?.showOnProfile === true });
+    } catch (error) {
+      console.error('Erreur visibilité adhésion:', error);
+      return res.status(500).json({ success: false, message: 'Erreur serveur' });
     }
   });
 

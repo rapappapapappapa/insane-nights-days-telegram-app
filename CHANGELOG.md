@@ -6,6 +6,10 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ## Semaine du 1 au 4 décembre 2026
 
+### Modifié (lieux — centre de notifications unique)
+- Les lieux utilisent désormais le **même centre de notifications** que la communauté : demandes de collaboration, interactions et notifications système dans un seul écran, avec un filtre **« Demandes »**. L’ancien écran séparé « Notifications lieu » est supprimé (la cloche du tableau de bord ouvre le centre unique).
+- Quand un organisateur ajoute un lieu à son événement, le lieu reçoit une **notification et un push** « Nouvelle demande de collaboration » ; toucher le push ouvre les demandes en attente.
+
 ### Ajouté (collectifs — membres, bouton Adhérer, médias)
 - Bouton **« Adhérer au collectif »** dans l’en-tête du profil public (« Membre du collectif » une fois membre) : ouvre une fenêtre avec les formules HelloAsso. La carte d’adhésion n’est plus affichée en dessous du profil.
 - Section **« Membres du collectif »** (onglet À propos) : Bureau, DJs du collectif, Bénévoles, avec photo, nom, rôle et « +N » au-delà de 4 ; les DJs présents sur NOX ouvrent leur profil. Carte **« Rejoindre l’aventure »** avec « Nous contacter » (Instagram, sinon site web).

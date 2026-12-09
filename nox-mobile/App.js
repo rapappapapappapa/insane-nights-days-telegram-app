@@ -96,7 +96,6 @@ import LieuxEventsPage from './screens/lieux/LieuxEventsPage';
 import LieuxEventDetailPage from './screens/lieux/LieuxEventDetailPage';
 import LieuxSettingsPage from './screens/lieux/LieuxSettingsPage';
 import LieuxScannerPage from './screens/lieux/LieuxScannerPage';
-import LieuxNotificationsPage from './screens/lieux/LieuxNotificationsPage';
 import LieuxFeedPage from './screens/lieux/LieuxFeedPage';
 import LieuxStaffPage from './screens/lieux/LieuxStaffPage';
 import LieuxDemandesPage from './screens/lieux/LieuxDemandesPage';
@@ -178,7 +177,7 @@ const SCREENS = {
   lieuxEventDetail: LieuxEventDetailPage,
   lieuxSettings: LieuxSettingsPage,
   lieuxScanner: LieuxScannerPage,
-  lieuxNotifications: LieuxNotificationsPage,
+  lieuxNotifications: NotificationsPage,
   lieuxFeed: LieuxFeedPage,
   lieuxStaff: LieuxStaffPage,
   lieuxDemandes: LieuxDemandesPage,
@@ -378,7 +377,9 @@ function AppContent() {
   const navigateToChatFromPushData = useCallback(
     async (data) => {
       if (data?.type === 'app_notification' && user?.isAuthenticated) {
-        if (data.eventId) openEventPreview(navigate, user.activeProfileType, data.eventId);
+        if (data.notificationType === 'venue_request') {
+          navigate(user.activeProfileType === 'VENUE' ? 'lieuxDemandes' : 'notifications', { filter: 'pending' });
+        } else if (data.eventId) openEventPreview(navigate, user.activeProfileType, data.eventId);
         else navigate('notifications');
         return;
       }

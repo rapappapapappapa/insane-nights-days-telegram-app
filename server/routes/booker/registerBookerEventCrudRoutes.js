@@ -8,7 +8,7 @@ const SERVER_ROOT = path.join(__dirname, '../..');
 const { normalizeEquipmentRentalForStorage } = require('../../utils/rentalEquipment');
 const { normalizeTicketTiersInput, minTierPriceEUR } = require('../../utils/ticketTiers');
 const { validateVenueItinerary } = require('../../utils/djSlotWindow');
-const { notifyEventUpdated, notifyEventCancelled, eventAudienceIds } = require('../../utils/appNotifications');
+const { notifyEventUpdated, notifyEventCancelled, eventAudienceIds, notifyUsers } = require('../../utils/appNotifications');
 const { normalizeEventDate } = require('../../utils/eventSchedule');
 const {
   INACTIVE_VENUE_STATUSES,
@@ -1037,6 +1037,17 @@ app.post('/api/booker/events/:eventId/venues', authenticateToken, async (req, re
         data: { venueId, location: venue.address },
       });
     }
+
+    const bookerName = booker.pseudo || booker.companyName || `${booker.prenom} ${booker.nom}`.trim();
+    notifyUsers([venue.userId], {
+      category: 'requests',
+      type: 'venue_request',
+      title: 'Nouvelle demande de collaboration',
+      body: `${bookerName} · ${event.title}`,
+      eventId,
+      imageUrl: event.image,
+      dedupeKey: `venue-request:${newEventVenue.id}:${new Date(newEventVenue.updatedAt).getTime()}`,
+    });
 
     res.status(201).json({
       success: true,

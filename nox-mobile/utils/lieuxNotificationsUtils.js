@@ -1,4 +1,4 @@
-/** Notifications métier Lieu — dérivées des bookings API. */
+/** Demandes de collaboration d’un lieu, dérivées de `GET /api/venue/bookings` (centre de notifications unique). */
 
 function formatRelativeDate(dateString, language) {
   if (!dateString) return '';
@@ -35,6 +35,8 @@ export function buildVenueNotifications(bookings = [], language = 'fr') {
         read: false,
         createdAt,
         eventVenueId,
+        eventId: b.eventId,
+        imageUrl: b.eventImage || null,
         title: fr ? 'Nouvelle demande de collaboration' : 'New collaboration request',
         body: b.eventTitle,
         subtitle: b.booker?.name || b.eventLocation,
@@ -50,6 +52,8 @@ export function buildVenueNotifications(bookings = [], language = 'fr') {
         read: true,
         createdAt,
         eventVenueId,
+        eventId: b.eventId,
+        imageUrl: b.eventImage || null,
         title: fr ? 'Événement confirmé' : 'Event confirmed',
         body: b.eventTitle,
         subtitle: b.eventLocation,
@@ -65,6 +69,8 @@ export function buildVenueNotifications(bookings = [], language = 'fr') {
         read: true,
         createdAt,
         eventVenueId,
+        eventId: b.eventId,
+        imageUrl: b.eventImage || null,
         title: fr ? 'Demande refusée' : 'Request declined',
         body: b.eventTitle,
         subtitle: b.booker?.name,

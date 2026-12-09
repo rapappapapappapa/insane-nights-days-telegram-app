@@ -16,6 +16,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { resolveFeedNotificationNavigation } from '../../utils/communityNotificationRouting';
 import { openEventPreview } from '../../utils/noxNavigation';
 import { api, normalizeMediaUrl } from '../../api/config';
+import { buildVenueNotifications, venueNotifIcon } from '../../utils/lieuxNotificationsUtils';
 import Colors from '../../constants/colors';
 import { NoxText, NoxScreenHeader } from '../../components/nox';
 import { styles } from './NotificationsPage.styles';
@@ -67,6 +68,7 @@ function notifIcon(type) {
   if (t === 'event_updated') return 'create';
   if (t === 'event_cancelled') return 'close-circle';
   if (t === 'welcome') return 'sparkles';
+  if (t === 'venue_request') return 'mail-unread';
   return 'notifications';
 }
 
@@ -116,6 +118,8 @@ export default function NotificationsPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState('all');
+  const [readVenueIds, setReadVenueIds] = useState(() => new Set());
+  const isVenue = user?.activeProfileType === 'VENUE';
 
   const fetchNotifications = useCallback(
     async (opts = { markRead: true }) => {
@@ -127,9 +131,10 @@ export default function NotificationsPage() {
       }
 
       try {
-        const [feedRes, appRes] = await Promise.allSettled([
+        const [feedRes, appRes, venueRes] = await Promise.allSettled([
           api.getFeedNotifications(user.token, 40, 0),
           api.getAppNotifications(user.token, 40),
+          isVenue ? api.getVenueBookings(user.token) : Promise.resolve(null),
         ]);
         const feed = feedRes.status === 'fulfilled' && Array.isArray(feedRes.value?.notifications)
           ? feedRes.value.notifications
@@ -137,8 +142,13 @@ export default function NotificationsPage() {
         const app = appRes.status === 'fulfilled' && Array.isArray(appRes.value?.notifications)
           ? appRes.value.notifications.map((n) => ({ ...n, source: 'app' }))
           : [];
+        const requestedEventIds = new Set(app.filter((n) => n.type === 'venue_request').map((n) => n.eventId));
+        const bookings = venueRes.status === 'fulfilled' && Array.isArray(venueRes.value?.bookings) ? venueRes.value.bookings : [];
+        const venue = buildVenueNotifications(bookings, language)
+          .filter((n) => !(n.type === 'booking_pending' && requestedEventIds.has(n.eventId)))
+          .map((n) => ({ ...n, source: 'venue', category: 'requests' }));
         setItems(
-          [...feed, ...app].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+          [...feed, ...app, ...venue].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
         );
 
         if (opts?.markRead) {
@@ -152,7 +162,7 @@ export default function NotificationsPage() {
         setRefreshing(false);
       }
     },
-    [user?.token],
+    [user?.token, isVenue, language],
   );
 
   useEffect(() => {
@@ -184,12 +194,23 @@ export default function NotificationsPage() {
 
   const filters = [
     { id: 'all', icon: 'aperture-outline', label: fr ? 'Toutes' : 'All' },
+    isVenue
+      ? { id: 'requests', icon: 'mail-unread-outline', label: fr ? 'Demandes' : 'Requests' }
+      : null,
     { id: 'interactions', icon: 'heart-outline', label: 'Interactions' },
-    { id: 'events', icon: 'calendar-outline', label: fr ? 'Événements' : 'Events' },
+    isVenue ? null : { id: 'events', icon: 'calendar-outline', label: fr ? 'Événements' : 'Events' },
     { id: 'system', icon: 'notifications-outline', label: fr ? 'Système' : 'System' },
-  ];
+  ].filter(Boolean);
 
   const handlePress = async (notif) => {
+    if (notif?.source === 'venue') {
+      setReadVenueIds((prev) => new Set(prev).add(notif.id));
+      const screen = notif.action || 'lieuxRequestDetail';
+      const params = { eventVenueId: notif.eventVenueId };
+      if (screen === 'lieuxDemandes') params.filter = 'pending';
+      navigate(screen, params);
+      return;
+    }
     try {
       if (user?.token && notif?.id && notif?.read === false) {
         await api.markFeedNotificationRead(user.token, notif.id);
@@ -198,7 +219,10 @@ export default function NotificationsPage() {
       // ignore
     }
     if (notif?.source === 'app') {
-      if (notif.type === 'rate_reminder') navigate('tickets');
+      if (notif.type === 'venue_request') {
+        if (isVenue) navigate('lieuxDemandes', { filter: 'pending' });
+      }
+      else if (notif.type === 'rate_reminder') navigate('tickets');
       else if (notif.eventId) openEventPreview(navigate, user?.activeProfileType, notif.eventId);
       return;
     }
@@ -207,10 +231,11 @@ export default function NotificationsPage() {
   };
 
   const renderAppNotif = (n) => {
-    const icon = notifIcon(n.type);
+    const icon = n.source === 'venue' ? venueNotifIcon(n.type).replace('-outline', '') : notifIcon(n.type);
     const image = normalizeMediaUrl(n.imageUrl);
-    const unread = n.read === false;
-    const iconColor = n.type === 'event_cancelled' ? Colors.error : Colors.primary;
+    const unread = n.read === false && !(n.source === 'venue' && readVenueIds.has(n.id));
+    const iconColor =
+      n.type === 'event_cancelled' || n.type === 'booking_rejected' ? Colors.error : Colors.primary;
     return (
       <TouchableOpacity
         key={n.id}
@@ -222,7 +247,11 @@ export default function NotificationsPage() {
           {image ? (
             <Image source={{ uri: image }} style={styles.avatarImage} />
           ) : (
-            <Ionicons name={n.category === 'system' ? 'sparkles' : 'calendar'} size={20} color={Colors.primaryLight} />
+            <Ionicons
+              name={n.source === 'venue' ? 'business' : n.category === 'system' ? 'sparkles' : 'calendar'}
+              size={20}
+              color={Colors.primaryLight}
+            />
           )}
         </View>
         <View style={styles.notifBody}>
@@ -232,6 +261,11 @@ export default function NotificationsPage() {
           {n.body ? (
             <NoxText style={styles.notifExcerpt} numberOfLines={2}>
               {cleanText(n.body)}
+            </NoxText>
+          ) : null}
+          {n.subtitle ? (
+            <NoxText style={styles.notifExcerpt} numberOfLines={1}>
+              {cleanText(n.subtitle)}
             </NoxText>
           ) : null}
           <NoxText style={styles.notifTime}>{formatRelativeDate(n.createdAt, language)}</NoxText>
@@ -245,7 +279,7 @@ export default function NotificationsPage() {
   };
 
   const renderNotif = (n) => {
-    if (n?.source === 'app') return renderAppNotif(n);
+    if (n?.source === 'app' || n?.source === 'venue') return renderAppNotif(n);
     const type = (n?.type || '').toLowerCase();
     const icon = notifIcon(type);
     const iconColor = type === 'like' ? '#ff4d6d' : Colors.primary;
@@ -297,7 +331,9 @@ export default function NotificationsPage() {
   };
 
   const emptyLabel =
-    filter === 'events'
+    filter === 'requests'
+      ? fr ? 'Les demandes de collaboration des organisateurs apparaîtront ici.' : 'Collaboration requests will show up here.'
+      : filter === 'events'
       ? fr ? 'Les rappels et nouveautés de tes soirées arriveront ici.' : 'Event reminders will show up here.'
       : filter === 'system'
         ? fr ? 'Aucun message système pour le moment.' : 'No system messages yet.'

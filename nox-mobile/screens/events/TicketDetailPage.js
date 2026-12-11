@@ -241,6 +241,8 @@ export default function TicketDetailPage() {
       eventDate: ticket.eventDate,
       eventStatus: ticket.eventStatus,
       djIds: ticket.djIds || [],
+      bookerId: ticket.bookerId,
+      bookerName: ticket.bookerName,
       venueId: ticket.venueId,
       venueName: ticket.venueName,
       venues: (ticket.venues || []).filter((s) => (ticket.scannedVenueIds || []).includes(s.venueId)),

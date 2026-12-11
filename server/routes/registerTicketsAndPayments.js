@@ -924,6 +924,7 @@ app.get('/api/user/me/tickets', authenticateToken, async (req, res) => {
                 city: true,
               },
             },
+            booker: { select: { id: true, pseudo: true, nom: true, prenom: true } },
             eventVenues: itineraryInclude,
           },
         },
@@ -953,6 +954,11 @@ app.get('/api/user/me/tickets', authenticateToken, async (req, res) => {
       eventAddress: [ticket.event.venue?.address, ticket.event.venue?.city].filter(Boolean).join(', ') || null,
       eventStatus: ticket.event.status || 'UPCOMING',
       djIds: ticket.event.eventDjs.map((ed) => ed.djId),
+      bookerId: ticket.event.booker?.id || null,
+      bookerName:
+        ticket.event.booker?.pseudo?.trim() ||
+        `${ticket.event.booker?.prenom || ''} ${ticket.event.booker?.nom || ''}`.trim() ||
+        null,
       venueId: ticket.event.venueId,
       venueName: ticket.event.venue?.venueName,
       venues: serializeItinerary(ticketStops(ticket)),
@@ -995,6 +1001,7 @@ app.get('/api/user/:userId/tickets', authenticateToken, async (req, res) => {
                 city: true,
               },
             },
+            booker: { select: { id: true, pseudo: true, nom: true, prenom: true } },
             eventVenues: itineraryInclude,
           },
         },
@@ -1018,6 +1025,11 @@ app.get('/api/user/:userId/tickets', authenticateToken, async (req, res) => {
       eventAddress: [ticket.event.venue?.address, ticket.event.venue?.city].filter(Boolean).join(', ') || null,
       eventStatus: ticket.event.status || 'UPCOMING', // Statut de l'événement
       djIds: ticket.event.eventDjs.map((ed) => ed.djId), // IDs des DJs (User.id) pour la notation
+      bookerId: ticket.event.booker?.id || null,
+      bookerName:
+        ticket.event.booker?.pseudo?.trim() ||
+        `${ticket.event.booker?.prenom || ''} ${ticket.event.booker?.nom || ''}`.trim() ||
+        null,
       venueId: ticket.event.venueId,
       venueName: ticket.event.venue?.venueName,
       venues: serializeItinerary(ticketStops(ticket)),

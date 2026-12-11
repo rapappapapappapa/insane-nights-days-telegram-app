@@ -273,6 +273,34 @@ export function createCoreAuthApiMethods({ apiRequest, getMimeType, getFileName,
   },
 
   // Noter un lieu (nécessite un token JWT)
+  rateBooker: async ({ token, bookerId, eventId, rating, comment }) => {
+    if (!token) {
+      throw new Error('Token d\'authentification requis pour noter.');
+    }
+    return apiRequest(
+      API_CONFIG.ENDPOINTS.RATINGS_BOOKER,
+      {
+        method: 'POST',
+        body: JSON.stringify({ bookerId, eventId, rating, comment }),
+      },
+      token
+    );
+  },
+
+  sendContactRequest: async (token, { targetUserId, message }) => {
+    if (!token) {
+      throw new Error('Token d\'authentification requis.');
+    }
+    return apiRequest(
+      API_CONFIG.ENDPOINTS.CONTACT_REQUEST,
+      {
+        method: 'POST',
+        body: JSON.stringify({ targetUserId, message }),
+      },
+      token
+    );
+  },
+
   rateVenue: async ({ token, venueId, eventId, rating, comment }) => {
     if (!token) {
       throw new Error('Token d\'authentification requis pour noter.');

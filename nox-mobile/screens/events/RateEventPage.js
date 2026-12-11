@@ -23,7 +23,7 @@ export default function RateEventPage() {
   const { routeParams, goBack } = useNavigation();
   const { user } = useAuth();
   const { toast, showError, showSuccess, hideToast } = useToast();
-  const { eventId, eventTitle, eventDate, venueId, venueName, djIds = [] } = routeParams || {};
+  const { eventId, eventTitle, eventDate, venueId, venueName, djIds = [], bookerId, bookerName } = routeParams || {};
   const venuesToRate = Array.isArray(routeParams?.venues) && routeParams.venues.length > 0
     ? routeParams.venues.map((v) => ({ venueId: v.venueId, name: v.name }))
     : venueId
@@ -36,6 +36,8 @@ export default function RateEventPage() {
   const [ratingVenueModal, setRatingVenueModal] = useState({ visible: false, venueId: null, name: null });
   const [ratedDjIds, setRatedDjIds] = useState([]); // IDs des DJs déjà notés
   const [ratedVenueIds, setRatedVenueIds] = useState([]);
+  const [ratedBooker, setRatedBooker] = useState(false);
+  const [ratingBookerModal, setRatingBookerModal] = useState(false);
   const [checkingRatings, setCheckingRatings] = useState(true);
 
   // Debug: afficher les djIds reçus
@@ -81,6 +83,7 @@ export default function RateEventPage() {
           setRatedVenueIds(
             response.ratedVenueIds || (response.ratedVenueId ? [response.ratedVenueId] : [])
           );
+          setRatedBooker(!!response.ratedBookerId);
         }
       } catch (error) {
         console.error('Erreur vérification notes:', error);
@@ -166,6 +169,31 @@ export default function RateEventPage() {
       }
     } catch (error) {
       console.error('Erreur notation Lieu:', error);
+      showError(error.message || (language === 'fr' ? 'Erreur lors de l\'enregistrement.' : 'Error saving rating.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRateBooker = async ({ rating, comment }) => {
+    if (!user?.token || !bookerId) return;
+    setLoading(true);
+    try {
+      const response = await api.rateBooker({
+        token: user.token,
+        bookerId,
+        eventId,
+        rating,
+        comment,
+      });
+      if (response && response.success) {
+        setRatedBooker(true);
+        showSuccess(language === 'fr' ? 'Merci pour votre avis !' : 'Thank you for your review!');
+        setTimeout(() => setRatingBookerModal(false), 1500);
+      } else {
+        showError(response?.message || (language === 'fr' ? 'Erreur lors de l\'enregistrement.' : 'Error saving rating.'));
+      }
+    } catch (error) {
       showError(error.message || (language === 'fr' ? 'Erreur lors de l\'enregistrement.' : 'Error saving rating.'));
     } finally {
       setLoading(false);
@@ -287,7 +315,36 @@ export default function RateEventPage() {
           </View>
         )}
 
-        {(!djIds || djIds.length === 0) && venuesToRate.length === 0 && (
+        {bookerId ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              {language === 'fr' ? 'Noter l\'organisateur' : 'Rate the organizer'}
+            </Text>
+            <Text style={styles.sectionSubtitle}>
+              {language === 'fr'
+                ? 'Donnez votre avis sur l\'organisation de la soirée'
+                : 'Share your opinion on how the night was organized'}
+            </Text>
+            <View style={[styles.rateButton, ratedBooker && styles.rateButtonRated]}>
+              <Text style={[styles.rateButtonText, ratedBooker && styles.rateButtonTextRated]}>
+                {ratedBooker ? '✓ ' : ''}
+                {ratedBooker
+                  ? (language === 'fr' ? 'Noté' : 'Rated')
+                  : (language === 'fr' ? 'Noter' : 'Rate')}{' '}
+                {bookerName || (language === 'fr' ? 'l\'organisateur' : 'the organizer')}
+              </Text>
+              {!ratedBooker ? (
+                <TouchableOpacity onPress={() => setRatingBookerModal(true)}>
+                  <Text style={styles.rateButtonArrow}>→</Text>
+                </TouchableOpacity>
+              ) : (
+                <Text style={styles.rateButtonCheck}>✓</Text>
+              )}
+            </View>
+          </View>
+        ) : null}
+
+        {(!djIds || djIds.length === 0) && venuesToRate.length === 0 && !bookerId && (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
               {language === 'fr'
@@ -316,6 +373,18 @@ export default function RateEventPage() {
       />
 
       {/* Modal pour noter un lieu */}
+      <RatingModal
+        visible={ratingBookerModal}
+        onClose={() => setRatingBookerModal(false)}
+        onSubmit={handleRateBooker}
+        title={
+          language === 'fr'
+            ? `Noter ${bookerName || 'l\'organisateur'}`
+            : `Rate ${bookerName || 'the organizer'}`
+        }
+        loading={loading}
+      />
+
       <RatingModal
         visible={ratingVenueModal.visible}
         onClose={() => setRatingVenueModal({ visible: false, venueId: null, name: null })}

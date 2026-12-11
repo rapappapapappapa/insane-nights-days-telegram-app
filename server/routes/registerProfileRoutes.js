@@ -5,6 +5,7 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const prisma = require('../lib/prisma');
 const { normalizeGenreStrings, normalizeAvailableDays } = require('../utils/prestataireProfile');
+const { notifyUsers } = require('../utils/appNotifications');
 const SERVER_ROOT = path.join(__dirname, '..');
 
 const DEFAULT_PRESTATAIRE_AVAILABLE_DAYS_JSON = JSON.stringify({
@@ -841,6 +842,59 @@ app.put('/api/prestataire/profile', authenticateToken, async (req, res) => {
       success: false,
       message: 'Erreur lors de la mise à jour du profil Prestataire.',
     });
+  }
+});
+
+/** Demande de contact pro : une notification (et un push) par jour et par expéditeur. */
+app.post('/api/contact-requests', authenticateToken, async (req, res) => {
+  try {
+    const targetUserId = String(req.body?.targetUserId || '').trim();
+    const message = String(req.body?.message || '').trim();
+    if (!targetUserId || message.length < 5 || message.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'Écris un message (5 à 500 caractères).',
+      });
+    }
+    if (targetUserId === req.user.id) {
+      return res.status(400).json({ success: false, message: 'Tu ne peux pas t’envoyer une demande.' });
+    }
+
+    const [sender, target] = await Promise.all([
+      prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, username: true } }),
+      prisma.user.findUnique({
+        where: { id: targetUserId },
+        select: {
+          id: true,
+          djs: { select: { id: true }, take: 1 },
+          bookers: { select: { id: true }, take: 1 },
+          venues: { select: { id: true }, take: 1 },
+        },
+      }),
+    ]);
+    if (!target || (!target.djs?.length && !target.bookers?.length && !target.venues?.length)) {
+      return res.status(404).json({ success: false, message: 'Profil introuvable.' });
+    }
+
+    const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+    const sent = await notifyUsers([targetUserId], {
+      category: 'interactions',
+      type: 'contact_request',
+      title: 'Nouvelle demande de contact',
+      body: `${sender?.username || 'Un membre'} : ${message}`,
+      dedupeKey: `contact:${req.user.id}:${targetUserId}:${day}`,
+    });
+    if (!sent) {
+      return res.json({
+        success: true,
+        alreadySent: true,
+        message: 'Tu as déjà envoyé une demande aujourd’hui.',
+      });
+    }
+    return res.json({ success: true, message: 'Demande envoyée.' });
+  } catch (error) {
+    console.error('Erreur demande de contact:', error);
+    return res.status(500).json({ success: false, message: 'Envoi impossible.' });
   }
 });
 };

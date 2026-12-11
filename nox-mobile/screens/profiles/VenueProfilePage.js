@@ -25,6 +25,7 @@ import {
   PublicProfileHero,
   PublicProfileTabs,
   PublicProfileEventCarousel,
+  PublicProfileContactRequest,
   publicProfileStyles as pp,
 } from '../../components/publicProfile';
 
@@ -360,6 +361,14 @@ export default function VenueProfilePage() {
               </NoxText>
             </View>
           ) : null}
+          <PublicProfileContactRequest
+            fr={fr}
+            token={user?.token}
+            targetUserId={venue.userId}
+            visible={!selectionMode && !!venue.userId && venue.userId !== user?.id}
+            showError={showError}
+            showSuccess={showSuccess}
+          />
         </View>
         {venue.bio || venue.description ? (
           <View style={pp.quoteCard}>

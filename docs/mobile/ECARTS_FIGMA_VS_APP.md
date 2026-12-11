@@ -55,7 +55,7 @@ Code écrans : `nox-mobile/screens/` (+ composants `components/`).
 | Checkout NOX unifié (écran Figma) | ➖ pas de planche ; flow checkoutOnly OK |
 | Bookmarks / stories bar | ❌ hors scope / P3 |
 | HelloAsso | ✅ formules lues sur HelloAsso (déc.) ; badge « Membre » des autres assos = accès partenaire |
-| Profil public orga (`Nox_Orga_Profil_Public`) | ✅ couverture, stats, adhérents, événements, présentation / site / Instagram, bouton « Adhérer », membres du collectif, Rejoindre l’aventure, médias (déc.) ; 🟡 avis (pas de notes organisateur), « Contact pro · Envoyer une demande » |
+| Profil public orga (`Nox_Orga_Profil_Public`) | ✅ couverture, stats, adhérents, événements, présentation / site / Instagram, bouton « Adhérer », membres du collectif, Rejoindre l’aventure, médias, avis, « Contact pro · Envoyer une demande » (déc.) |
 
 ---
 

@@ -68,6 +68,7 @@ function notifIcon(type) {
   if (t === 'event_updated') return 'create';
   if (t === 'event_cancelled') return 'close-circle';
   if (t === 'welcome') return 'sparkles';
+  if (t === 'contact_request') return 'paper-plane';
   if (t === 'venue_request') return 'mail-unread';
   return 'notifications';
 }

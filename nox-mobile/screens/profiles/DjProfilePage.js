@@ -30,6 +30,7 @@ import {
   PublicProfileEventCarousel,
   PublicProfileFilterChips,
   PublicProfileSignature,
+  PublicProfileContactRequest,
   publicProfileStyles as pp,
 } from '../../components/publicProfile';
 import { Spacing } from '../../constants/theme';
@@ -500,6 +501,14 @@ export default function DjProfilePage() {
               </TouchableOpacity>
             ) : null}
           </View>
+          <PublicProfileContactRequest
+            fr={fr}
+            token={user?.token}
+            targetUserId={dj.userId}
+            visible={!selectionMode && dj.userId !== user?.id}
+            showError={showError}
+            showSuccess={showSuccess}
+          />
           {dj.equipment ? (
             <View style={pp.aboutRow}>
               <Ionicons name="hardware-chip-outline" size={16} color={Colors.primary} />

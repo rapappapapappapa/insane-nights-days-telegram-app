@@ -22,6 +22,8 @@ export const API_CONFIG = {
     PROFILE_PRESTATAIRE: '/api/profile/prestataire',
     RATINGS_DJ: '/api/ratings/dj',
     RATINGS_VENUE: '/api/ratings/venue',
+    RATINGS_BOOKER: '/api/ratings/booker',
+    CONTACT_REQUEST: '/api/contact-requests',
     RATINGS_CHECK: '/api/ratings/check',
     DJS_LIST: '/api/djs',
     DJ_RATINGS: '/api/dj',

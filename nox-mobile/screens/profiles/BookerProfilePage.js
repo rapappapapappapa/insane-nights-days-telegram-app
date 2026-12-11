@@ -12,6 +12,7 @@ import Toast from '../../components/Toast';
 import { useToast } from '../../hooks/useToast';
 import { Ionicons } from '@expo/vector-icons';
 import { NoxText, NoxButton } from '../../components/nox';
+import StarRating from '../../components/StarRating';
 import CollectifJoinCard from '../../components/collectifs/CollectifJoinCard';
 import CollectifTeamSection from '../../components/collectifs/CollectifTeamSection';
 import CollectifMemberGallery from '../../components/collectifs/CollectifMemberGallery';
@@ -23,6 +24,7 @@ import {
   PublicProfileEventCarousel,
   PublicProfileFilterChips,
   PublicProfileSignature,
+  PublicProfileContactRequest,
   publicProfileStyles as pp,
 } from '../../components/publicProfile';
 
@@ -386,6 +388,14 @@ export default function BookerProfilePage() {
               <NoxText style={[pp.aboutRowText, { color: Colors.primary }]}>@{instagramHandle}</NoxText>
             </TouchableOpacity>
           ) : null}
+          <PublicProfileContactRequest
+            fr={fr}
+            token={user?.token}
+            targetUserId={booker.userId}
+            visible={!isOwn}
+            showError={showError}
+            showSuccess={showSuccess}
+          />
         </View>
         {booker.bio ? (
           <View style={pp.quoteCard}>
@@ -399,6 +409,38 @@ export default function BookerProfilePage() {
           </View>
         ) : null}
       </View>
+      {Array.isArray(booker.ratings) && booker.ratings.length > 0 ? (
+        <View>
+          <View style={[pp.sectionHeader, { marginTop: Spacing.xl }]}>
+            <NoxText variant="titleSecondary" style={pp.sectionTitle}>
+              {fr ? 'Avis récents' : 'Recent reviews'}
+            </NoxText>
+            <TouchableOpacity onPress={() => setActiveTab('reviews')} hitSlop={8}>
+              <NoxText style={pp.seeAll}>{fr ? 'Voir tout >' : 'See all >'}</NoxText>
+            </TouchableOpacity>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            {booker.ratings.slice(0, 6).map((review) => (
+              <View key={review.id} style={pp.reviewCard}>
+                <View style={pp.reviewHeader}>
+                  <View style={pp.reviewAvatar}>
+                    <Ionicons name="person" size={16} color={Colors.primary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <NoxText variant="form" numberOfLines={1}>{review.authorName}</NoxText>
+                    <StarRating rating={review.rating} size={12} showStars showValue={false} />
+                  </View>
+                </View>
+                {review.comment ? (
+                  <NoxText variant="secondary" style={pp.reviewComment} numberOfLines={4}>
+                    “{review.comment}”
+                  </NoxText>
+                ) : null}
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
       {renderMediaStrip()}
       <PublicProfileSignature quote={quote} name={displayName} variant="orga" />
     </View>
@@ -545,17 +587,38 @@ export default function BookerProfilePage() {
           ) : null}
           {activeTab === 'reviews' ? (
             <View>
-              <View style={pp.emptyStateCard}>
-                <Ionicons name="star-outline" size={28} color={Colors.primary} />
-                <NoxText variant="form" style={{ textAlign: 'center' }}>
-                  {fr ? 'Aucun avis' : 'No reviews'}
-                </NoxText>
-                <NoxText variant="secondary" style={{ textAlign: 'center' }}>
-                  {fr
-                    ? 'Les avis organisateur ne sont pas encore exposés sur ce profil.'
-                    : 'Organizer reviews are not available on this profile yet.'}
-                </NoxText>
-              </View>
+              {Array.isArray(booker.ratings) && booker.ratings.length > 0 ? (
+                booker.ratings.map((review) => (
+                  <View key={review.id} style={[pp.reviewCard, { width: '100%', marginBottom: Spacing.md }]}>
+                    <View style={pp.reviewHeader}>
+                      <View style={pp.reviewAvatar}>
+                        <Ionicons name="person" size={16} color={Colors.primary} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <NoxText variant="form" numberOfLines={1}>{review.authorName}</NoxText>
+                        <StarRating rating={review.rating} size={14} showStars showValue={false} />
+                      </View>
+                    </View>
+                    {review.comment ? (
+                      <NoxText variant="secondary" style={pp.reviewComment}>
+                        “{review.comment}”
+                      </NoxText>
+                    ) : null}
+                  </View>
+                ))
+              ) : (
+                <View style={pp.emptyStateCard}>
+                  <Ionicons name="star-outline" size={28} color={Colors.primary} />
+                  <NoxText variant="form" style={{ textAlign: 'center' }}>
+                    {fr ? 'Aucun avis' : 'No reviews'}
+                  </NoxText>
+                  <NoxText variant="secondary" style={{ textAlign: 'center' }}>
+                    {fr
+                      ? 'Les avis apparaissent après une soirée terminée, pour les billets scannés, le lieu ou les DJs.'
+                      : 'Reviews show up after a finished event, from scanned tickets, the venue or the DJs.'}
+                  </NoxText>
+                </View>
+              )}
               <PublicProfileSignature quote={quote} name={displayName} variant="orga" />
             </View>
           ) : null}

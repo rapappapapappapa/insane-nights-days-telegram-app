@@ -6,6 +6,10 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ## Semaine du 8 au 11 décembre 2026
 
+### Ajouté (profils publics — contact pro et avis organisateur)
+- Bouton **« Contact pro · Envoyer une demande »** sur les profils publics DJ, organisateur et lieu. Le message part en notification (une demande par jour). `POST /api/contact-requests`.
+- Avis organisateur : note après une soirée terminée (billet scanné, lieu qui a accueilli, ou DJ qui a joué). Moyenne et liste sur le profil public, et ligne « Noter l'organisateur » sur l'écran de notation. Table `BookerRating` (migration `20261211100000_booker_rating`).
+
 ### Ajouté (collectifs — galerie des adhérents)
 - Section **« Adhérents »** sur le profil public d’un collectif : photo et pseudo des membres actifs **qui ont accepté d’y apparaître** (toucher ouvre leur profil Communauté). Personne n’y figure par défaut.
 - Chaque membre choisit : interrupteur « Apparaître dans la galerie des adhérents » dans **Mes adhésions**, ou bouton « Apparaître dans la galerie » / « Me retirer de la galerie » directement sur le profil du collectif.

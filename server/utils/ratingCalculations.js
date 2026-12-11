@@ -83,7 +83,38 @@ async function calculateVenueRatings(venueId) {
   });
 };
 
+async function calculateBookerRatings(bookerId) {
+  const ratings = await prisma.bookerRating.findMany({
+    where: { bookerId },
+  });
+
+  const communityRatings = ratings.filter((r) => r.raterType === 'COMMUNITY');
+  const venueRatings = ratings.filter((r) => r.raterType === 'VENUE');
+  const djRatings = ratings.filter((r) => r.raterType === 'DJ');
+
+  const avg = (rows) =>
+    rows.length > 0 ? rows.reduce((sum, r) => sum + r.rating, 0) / rows.length : 0;
+  const avgCommunity = avg(communityRatings);
+  const avgVenue = avg(venueRatings);
+  const avgDj = avg(djRatings);
+  const avgGlobal = ratings.length > 0 ? (avgCommunity + avgVenue + avgDj) / 3 : 0;
+
+  await prisma.userBooker.update({
+    where: { id: bookerId },
+    data: {
+      averageRatingCommunity: Math.round(avgCommunity * 10) / 10,
+      averageRatingVenue: Math.round(avgVenue * 10) / 10,
+      averageRatingDj: Math.round(avgDj * 10) / 10,
+      averageRatingGlobal: Math.round(avgGlobal * 10) / 10,
+      totalRatingsCommunity: communityRatings.length,
+      totalRatingsVenue: venueRatings.length,
+      totalRatingsDj: djRatings.length,
+    },
+  });
+}
+
 module.exports = {
   calculateDjRatings,
   calculateVenueRatings,
+  calculateBookerRatings,
 };

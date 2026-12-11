@@ -137,6 +137,31 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
       if (url.startsWith('http://') || url.startsWith('https://')) return url;
       return url;
     };
+    const ratingRows = await prisma.bookerRating.findMany({
+      where: { bookerId },
+      orderBy: { createdAt: 'desc' },
+      take: 12,
+      select: { id: true, rating: true, comment: true, createdAt: true, raterId: true },
+    });
+    const raterIds = [...new Set(ratingRows.map((r) => r.raterId))];
+    const raters = raterIds.length
+      ? await prisma.user.findMany({
+          where: { id: { in: raterIds } },
+          select: {
+            id: true,
+            username: true,
+            communities: { select: { pseudo: true }, take: 1 },
+            djs: { select: { artistName: true }, take: 1 },
+            venues: { select: { venueName: true }, take: 1 },
+          },
+        })
+      : [];
+    const raterName = new Map(
+      raters.map((u) => [
+        u.id,
+        u.communities?.[0]?.pseudo || u.djs?.[0]?.artistName || u.venues?.[0]?.venueName || u.username || 'Membre',
+      ]),
+    );
     res.json({
       success: true,
       booker: {
@@ -159,6 +184,14 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
         postsCount: booker._count.feedPosts,
         followersCount: booker._count.followers,
         followingCount: followingCounts.reduce((a, b) => a + b, 0),
+        averageRatingGlobal: booker.averageRatingGlobal,
+        ratings: ratingRows.map((r) => ({
+          id: r.id,
+          rating: r.rating,
+          comment: r.comment,
+          createdAt: r.createdAt,
+          authorName: raterName.get(r.raterId) || 'Membre',
+        })),
         membersCount,
         team: isCollectif ? groupTeam(teamRows, normalizeImageUrl) : null,
         memberGallery: galleryRows.map(({ community: c }) => ({

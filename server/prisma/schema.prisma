@@ -251,6 +251,14 @@ model UserBooker {
   helloAssoAdhesionLabel    String?
   /// Ancien réglage saisi dans NOX, plus utilisé
   helloAssoAdhesionPriceCents Int?
+  averageRatingCommunity Float                @default(0.0)
+  averageRatingVenue     Float                @default(0.0)
+  averageRatingDj        Float                @default(0.0)
+  averageRatingGlobal    Float                @default(0.0)
+  totalRatingsCommunity  Int                  @default(0)
+  totalRatingsVenue      Int                  @default(0)
+  totalRatingsDj         Int                  @default(0)
+  ratings                BookerRating[]
   collectifMemberships  CollectifMembership[]
   collectifTeam         CollectifTeamMember[]
   events                Event[]
@@ -341,6 +349,27 @@ model VenueRating {
   @@index([eventId])
 }
 
+model BookerRating {
+  id        String     @id @default(uuid())
+  bookerId  String
+  raterId   String
+  raterType String
+  rating    Float
+  comment   String?
+  eventId   String
+  ticketId  String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  booker    UserBooker @relation(fields: [bookerId], references: [id], onDelete: Cascade)
+  event     Event      @relation(fields: [eventId], references: [id])
+  ticket    Ticket?    @relation("BookerRatingTickets", fields: [ticketId], references: [id])
+
+  @@unique([bookerId, raterId, eventId])
+  @@index([bookerId])
+  @@index([raterId])
+  @@index([eventId])
+}
+
 model VenueMedia {
   id         String    @id @default(uuid())
   venueId    String
@@ -382,6 +411,7 @@ model Event {
   createdAt       DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   djRatings     DjRating[]
+  bookerRatings BookerRating[]
   booker        UserBooker?   @relation(fields: [bookerId], references: [id])
   venue         UserVenue?    @relation(fields: [venueId], references: [id])
   eventDjs      EventDj[]
@@ -622,6 +652,7 @@ model Ticket {
   /// Lieux du parcours où le billet est déjà entré (événement multi-lieux : une entrée par lieu)
   scannedVenueIds String[]      @default([])
   djRatings       DjRating[]    @relation("DjRatingTickets")
+  bookerRatings   BookerRating[] @relation("BookerRatingTickets")
   event           Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
   payment         Payment?      @relation(fields: [paymentIntentId], references: [paymentIntentId])
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)

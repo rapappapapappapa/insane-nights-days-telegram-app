@@ -247,6 +247,8 @@ export default function EventCheckoutSection({
               venueName: event.venueName,
               venues: event.venues || [],
               djIds: event.djIds || [],
+              bookerId: event.booker?.id,
+              bookerName: event.booker?.name,
             })
           }
           style={styles.rateBtn}

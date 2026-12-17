@@ -15,6 +15,7 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ### Corrigé (serveur — démarrage Railway)
 - Le déploiement plantait au lancement : le client Prisma n’était pas généré dans l’image (`@prisma/client did not initialize yet`). `prisma generate` s’exécute maintenant avant les scripts et `npm start`.
+- Le schéma déclarait deux fois `Ticket.bookerRatings`, ce qui faisait échouer `prisma generate` (`P1012`). Le doublon est retiré.
 
 ### Modifié (notifications — selon le profil actif)
 - Une demande de collaboration n’apparaît que lorsque le compte est sur le **profil lieu**. L’ouvrir depuis un autre profil ne la marque plus comme lue. Le push n’ouvre les demandes que si le profil actif est le lieu.

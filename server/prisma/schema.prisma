@@ -657,7 +657,6 @@ model Ticket {
   payment         Payment?      @relation(fields: [paymentIntentId], references: [paymentIntentId])
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   venueRatings    VenueRating[] @relation("VenueRatingTickets")
-  bookerRatings   BookerRating[] @relation("BookerRatingTickets")
   resales         TicketResale[]
 
   @@index([userId])

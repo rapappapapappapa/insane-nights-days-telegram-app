@@ -378,7 +378,8 @@ function AppContent() {
     async (data) => {
       if (data?.type === 'app_notification' && user?.isAuthenticated) {
         if (data.notificationType === 'venue_request') {
-          navigate(user.activeProfileType === 'VENUE' ? 'lieuxDemandes' : 'notifications', { filter: 'pending' });
+          if (user.activeProfileType === 'VENUE') navigate('lieuxDemandes', { filter: 'pending' });
+          else navigate('notifications');
         } else if (data.eventId) openEventPreview(navigate, user.activeProfileType, data.eventId);
         else navigate('notifications');
         return;

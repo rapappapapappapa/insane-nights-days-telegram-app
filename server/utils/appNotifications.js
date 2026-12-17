@@ -27,7 +27,7 @@ function dayRange(ymd) {
  * Crée la notification pour chaque utilisateur (une seule fois par `dedupeKey`) puis envoie le push
  * aux seuls utilisateurs nouvellement notifiés.
  */
-async function notifyUsers(userIds, { category, type, title, body = null, eventId = null, imageUrl = null, dedupeKey = null, push = true }) {
+async function notifyUsers(userIds, { category, type, title, body = null, eventId = null, imageUrl = null, dedupeKey = null, profileType = null, push = true }) {
   const ids = [...new Set((userIds || []).filter(Boolean))];
   if (!ids.length) return 0;
   try {
@@ -47,7 +47,7 @@ async function notifyUsers(userIds, { category, type, title, body = null, eventI
       const created = [];
       for (const userId of targets) {
         try {
-          await prisma.appNotification.create({ data: { userId, category, type, title, body, eventId, imageUrl, dedupeKey } });
+          await prisma.appNotification.create({ data: { userId, category, type, title, body, eventId, imageUrl, dedupeKey, profileType } });
           created.push(userId);
         } catch (error) {
           if (error?.code !== 'P2002') throw error;
@@ -56,7 +56,7 @@ async function notifyUsers(userIds, { category, type, title, body = null, eventI
       targets = created;
     } else {
       await prisma.appNotification.createMany({
-        data: targets.map((userId) => ({ userId, category, type, title, body, eventId, imageUrl })),
+        data: targets.map((userId) => ({ userId, category, type, title, body, eventId, imageUrl, profileType })),
       });
     }
     if (!targets.length) return 0;
@@ -68,7 +68,7 @@ async function notifyUsers(userIds, { category, type, title, body = null, eventI
       });
       await sendExpoPushToTokens(
         devices.map((d) => d.expoPushToken),
-        { title, body: body || '', data: { type: 'app_notification', category, notificationType: type, eventId } },
+        { title, body: body || '', data: { type: 'app_notification', category, notificationType: type, eventId, profileType } },
       );
     }
     return targets.length;

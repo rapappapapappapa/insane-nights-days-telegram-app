@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useNavigation } from '../../contexts/NavigationContext';
 import { useAuth } from '../../contexts/AuthContext';
+import * as ImagePicker from 'expo-image-picker';
 import { api, normalizeMediaUrl } from '../../api/config';
 import Colors, { primaryAlpha } from '../../constants/colors';
 import { FontFamily } from '../../constants/typography';
@@ -107,6 +108,36 @@ export default function CollectifTeamPage() {
       await load();
     } catch (error) {
       showError(error?.message || (fr ? 'Ajout impossible.' : 'Could not add.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pickPhoto = async (member) => {
+    if (member.djId || busy) return;
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      showError(fr ? 'Autorise l’accès à la galerie pour choisir une photo.' : 'Allow gallery access to pick a photo.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets?.[0]?.uri) return;
+    setBusy(true);
+    try {
+      const res = await api.uploadCollectifTeamPhoto(user.token, member.id, result.assets[0].uri);
+      if (!res?.success) {
+        showError(res?.message || (fr ? 'Photo impossible.' : 'Could not save the photo.'));
+        return;
+      }
+      showSuccess(fr ? 'Photo mise à jour.' : 'Photo updated.');
+      await load();
+    } catch (error) {
+      showError(error?.message || (fr ? 'Photo impossible.' : 'Could not save the photo.'));
     } finally {
       setBusy(false);
     }
@@ -224,12 +255,20 @@ export default function CollectifTeamPage() {
             ) : (
               team[current.key].map((m) => (
                 <View key={m.id} style={styles.row}>
-                  <Avatar uri={m.profileImage} name={m.name} />
+                  <TouchableOpacity onPress={() => pickPhoto(m)} disabled={!!m.djId || busy} activeOpacity={0.8}>
+                    <Avatar uri={m.profileImage} name={m.name} />
+                  </TouchableOpacity>
                   <View style={{ flex: 1 }}>
                     <NoxText style={styles.rowName}>{m.name}</NoxText>
                     {m.role ? <NoxText style={styles.rowRole}>{m.role}</NoxText> : null}
                   </View>
-                  {m.djId ? <Ionicons name="link-outline" size={16} color={Colors.textTertiary} /> : null}
+                  {m.djId ? (
+                    <Ionicons name="link-outline" size={16} color={Colors.textTertiary} />
+                  ) : (
+                    <TouchableOpacity onPress={() => pickPhoto(m)} disabled={busy} hitSlop={8}>
+                      <Ionicons name="camera-outline" size={20} color={Colors.primaryLight} />
+                    </TouchableOpacity>
+                  )}
                   <TouchableOpacity onPress={() => remove(m)} hitSlop={10}>
                     <Ionicons name="trash-outline" size={20} color={Colors.textSecondary} />
                   </TouchableOpacity>

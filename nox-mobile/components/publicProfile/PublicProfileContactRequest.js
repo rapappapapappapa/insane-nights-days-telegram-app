@@ -14,6 +14,7 @@ export default function PublicProfileContactRequest({
   fr,
   token,
   targetUserId,
+  profileType,
   visible = true,
   showError,
   showSuccess,
@@ -36,7 +37,7 @@ export default function PublicProfileContactRequest({
     }
     setBusy(true);
     try {
-      const res = await api.sendContactRequest(token, { targetUserId, message: text });
+      const res = await api.sendContactRequest(token, { targetUserId, message: text, profileType });
       if (res?.success) {
         showSuccess?.(res.message || (fr ? 'Demande envoyée.' : 'Request sent.'));
         setMessage('');

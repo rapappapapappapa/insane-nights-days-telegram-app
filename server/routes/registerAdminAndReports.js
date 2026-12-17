@@ -653,6 +653,7 @@ app.delete('/api/admin/events/:eventId', authenticateToken, requireAdmin, async 
     // Les ratings ne sont pas en cascade -> clean avant suppression
     await prisma.djRating.deleteMany({ where: { eventId } });
     await prisma.venueRating.deleteMany({ where: { eventId } });
+    await prisma.bookerRating.deleteMany({ where: { eventId } });
 
     await prisma.event.delete({ where: { id: eventId } });
 

@@ -392,6 +392,7 @@ export default function BookerProfilePage() {
             fr={fr}
             token={user?.token}
             targetUserId={booker.userId}
+            profileType="BOOKER"
             visible={!isOwn}
             showError={showError}
             showSuccess={showSuccess}

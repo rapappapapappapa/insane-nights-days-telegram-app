@@ -222,7 +222,7 @@ app.get('/api/events/:eventId', attachUserIfAuthenticated, async (req, res) => {
       where: { id: req.params.eventId },
       include: {
         venue: true,
-        booker: { select: { id: true, userId: true, pseudo: true, nom: true, prenom: true } },
+        booker: { select: { id: true, userId: true, pseudo: true, companyName: true, nom: true, prenom: true } },
         eventDjs: true,
         eventVenues: itineraryInclude,
       },
@@ -288,7 +288,8 @@ app.get('/api/events/:eventId', attachUserIfAuthenticated, async (req, res) => {
       djIds: activeEventDjs.map((ed) => ed.djId),
       booker: event.booker ? {
         id: event.booker.id,
-        name: event.booker.pseudo?.trim() || `${event.booker.prenom || ''} ${event.booker.nom || ''}`.trim() || 'Organisateur',
+        userId: event.booker.userId,
+        name: event.booker.companyName || event.booker.pseudo?.trim() || `${event.booker.prenom || ''} ${event.booker.nom || ''}`.trim() || 'Organisateur',
       } : null,
       venue: activeVenue?.venue ? {
         id: activeVenue.venue.id,

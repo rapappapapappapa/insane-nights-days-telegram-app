@@ -367,12 +367,12 @@ export function createFeedApiMethods({ apiRequest, getMimeType, getFileName, des
   },
 
   // Récupérer le nombre de notifications non lues
-  getFeedNotificationsUnreadCount: async (token) => {
+  getFeedNotificationsUnreadCount: async (token, profileType) => {
     if (!token) {
       throw new Error('Token d\'authentification requis.');
     }
-    // ✅ Ne jamais mettre en cache
-    return apiRequest('/api/feed/notifications/unread-count', { noCache: true }, token);
+    const profile = profileType ? `?profile=${encodeURIComponent(profileType)}` : '';
+    return apiRequest(`/api/feed/notifications/unread-count${profile}`, { noCache: true }, token);
   },
 
   // Notifications Événements / Système (rappels, billets, annulations)
@@ -394,12 +394,13 @@ export function createFeedApiMethods({ apiRequest, getMimeType, getFileName, des
   },
 
   // Marquer toutes les notifications comme lues
-  markAllFeedNotificationsRead: async (token) => {
+  markAllFeedNotificationsRead: async (token, profileType) => {
     if (!token) {
       throw new Error('Token d\'authentification requis.');
     }
     return apiRequest('/api/feed/notifications/mark-all-read', {
       method: 'PUT',
+      body: JSON.stringify({ profileType: profileType || null }),
     }, token);
   },
   };

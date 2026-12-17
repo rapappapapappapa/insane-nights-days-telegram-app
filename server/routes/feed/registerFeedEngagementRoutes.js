@@ -364,6 +364,7 @@ app.get('/api/notifications/app', authenticateToken, async (req, res) => {
         eventId: n.eventId,
         imageUrl: n.imageUrl,
         read: n.read,
+        profileType: n.profileType || (n.type === 'venue_request' ? 'VENUE' : null),
         createdAt: n.createdAt,
       })),
     });
@@ -381,9 +382,16 @@ app.get('/api/feed/notifications/unread-count', authenticateToken, async (req, r
   try {
     const userId = req.user.id;
 
+    const profileType = typeof req.query.profile === 'string' ? req.query.profile : null;
+    const appWhere = { userId, read: false };
+    if (profileType && profileType !== 'VENUE') {
+      appWhere.OR = [{ profileType }, { profileType: null, NOT: { type: 'venue_request' } }];
+    } else if (profileType === 'VENUE') {
+      appWhere.OR = [{ profileType: 'VENUE' }, { profileType: null }];
+    }
     const [feedCount, appCount] = await Promise.all([
       prisma.feedNotification.count({ where: { userId, read: false } }),
-      prisma.appNotification.count({ where: { userId, read: false } }),
+      prisma.appNotification.count({ where: appWhere }),
     ]);
     const count = feedCount + appCount;
 
@@ -451,9 +459,16 @@ app.put('/api/feed/notifications/mark-all-read', authenticateToken, async (req, 
   try {
     const userId = req.user.id;
 
+    const profileType = typeof req.body?.profileType === 'string' ? req.body.profileType : null;
+    const appWhere = { userId, read: false };
+    if (profileType && profileType !== 'VENUE') {
+      appWhere.OR = [{ profileType }, { profileType: null, NOT: { type: 'venue_request' } }];
+    } else if (profileType === 'VENUE') {
+      appWhere.OR = [{ profileType: 'VENUE' }, { profileType: null }];
+    }
     await Promise.all([
       prisma.feedNotification.updateMany({ where: { userId, read: false }, data: { read: true } }),
-      prisma.appNotification.updateMany({ where: { userId, read: false }, data: { read: true } }),
+      prisma.appNotification.updateMany({ where: appWhere, data: { read: true } }),
     ]);
 
     res.json({

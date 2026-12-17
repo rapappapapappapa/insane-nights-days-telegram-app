@@ -11,7 +11,7 @@ function formatTeamMember(m, normalizeUrl = (u) => u) {
     name: m.dj?.artistName || m.name,
     role: m.role || (m.group === 'DJ' ? m.dj?.genre || null : null),
     djId: m.dj?.id || null,
-    profileImage: m.dj?.profileImage ? normalizeUrl(m.dj.profileImage) : null,
+    profileImage: (m.profileImage || m.dj?.profileImage) ? normalizeUrl(m.profileImage || m.dj?.profileImage) : null,
   };
 }
 

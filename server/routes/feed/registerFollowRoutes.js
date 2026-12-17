@@ -185,6 +185,7 @@ app.get('/api/booker/:bookerId/public', async (req, res) => {
         followersCount: booker._count.followers,
         followingCount: followingCounts.reduce((a, b) => a + b, 0),
         averageRatingGlobal: booker.averageRatingGlobal,
+        ratingsCount: (booker.totalRatingsCommunity || 0) + (booker.totalRatingsDj || 0) + (booker.totalRatingsVenue || 0),
         ratings: ratingRows.map((r) => ({
           id: r.id,
           rating: r.rating,

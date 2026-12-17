@@ -287,7 +287,7 @@ export function createCoreAuthApiMethods({ apiRequest, getMimeType, getFileName,
     );
   },
 
-  sendContactRequest: async (token, { targetUserId, message }) => {
+  sendContactRequest: async (token, { targetUserId, message, profileType }) => {
     if (!token) {
       throw new Error('Token d\'authentification requis.');
     }
@@ -295,7 +295,7 @@ export function createCoreAuthApiMethods({ apiRequest, getMimeType, getFileName,
       API_CONFIG.ENDPOINTS.CONTACT_REQUEST,
       {
         method: 'POST',
-        body: JSON.stringify({ targetUserId, message }),
+        body: JSON.stringify({ targetUserId, message, profileType }),
       },
       token
     );

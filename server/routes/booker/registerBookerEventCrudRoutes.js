@@ -82,6 +82,7 @@ app.delete('/api/booker/events/:eventId', authenticateToken, async (req, res) =>
     // Notes liées à l'événement (pas en cascade automatique sur Event)
     await prisma.djRating.deleteMany({ where: { eventId } });
     await prisma.venueRating.deleteMany({ where: { eventId } });
+    await prisma.bookerRating.deleteMany({ where: { eventId } });
 
     // Supprimer les EventDj associés (cascade)
     await prisma.eventDj.deleteMany({
@@ -1047,6 +1048,7 @@ app.post('/api/booker/events/:eventId/venues', authenticateToken, async (req, re
       eventId,
       imageUrl: event.image,
       dedupeKey: `venue-request:${newEventVenue.id}:${new Date(newEventVenue.updatedAt).getTime()}`,
+      profileType: 'VENUE',
     });
 
     res.status(201).json({

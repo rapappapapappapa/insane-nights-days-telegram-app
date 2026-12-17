@@ -4,11 +4,19 @@ Toutes les modifications notables du projet sont documentées par semaine.
 
 ---
 
-## Semaine du 8 au 11 décembre 2026
+## Semaine du 14 au 18 décembre 2026
 
 ### Ajouté (profils publics — contact pro et avis organisateur)
-- Bouton **« Contact pro · Envoyer une demande »** sur les profils publics DJ, organisateur et lieu. Le message part en notification (une demande par jour). `POST /api/contact-requests`.
+- Bouton **« Contact pro · Envoyer une demande »** sur les profils publics DJ, organisateur et lieu. Le message part en notification (une demande par jour) et n’apparaît que sur le profil concerné. `POST /api/contact-requests`.
 - Avis organisateur : note après une soirée terminée (billet scanné, lieu qui a accueilli, ou DJ qui a joué). Moyenne et liste sur le profil public, et ligne « Noter l'organisateur » sur l'écran de notation. Table `BookerRating` (migration `20261211100000_booker_rating`).
+
+### Ajouté (collectifs — photo des membres)
+- Bureau, bénévoles et DJs hors NOX : photo depuis **Membres du collectif** (toucher l’avatar ou l’icône appareil photo). Un DJ déjà sur NOX garde la photo de son profil. Migration `20261217110000_team_photo_notification_profile`.
+
+### Modifié (notifications — selon le profil actif)
+- Une demande de collaboration n’apparaît que lorsque le compte est sur le **profil lieu**. L’ouvrir depuis un autre profil ne la marque plus comme lue. Le push n’ouvre les demandes que si le profil actif est le lieu.
+
+## Semaine du 8 au 11 décembre 2026
 
 ### Ajouté (collectifs — galerie des adhérents)
 - Section **« Adhérents »** sur le profil public d’un collectif : photo et pseudo des membres actifs **qui ont accepté d’y apparaître** (toucher ouvre leur profil Communauté). Personne n’y figure par défaut.

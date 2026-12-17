@@ -657,6 +657,7 @@ model Ticket {
   payment         Payment?      @relation(fields: [paymentIntentId], references: [paymentIntentId])
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   venueRatings    VenueRating[] @relation("VenueRatingTickets")
+  bookerRatings   BookerRating[] @relation("BookerRatingTickets")
   resales         TicketResale[]
 
   @@index([userId])
@@ -951,6 +952,8 @@ model AppNotification {
   eventId   String?
   imageUrl  String?
   dedupeKey String?
+  /// VENUE ou BOOKER : visible seulement sur ce profil. Null : tous les profils du compte.
+  profileType String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -997,6 +1000,8 @@ model CollectifTeamMember {
   name      String
   /// Rôle affiché : Président, Techno, Accueil…
   role      String?
+  /// Photo du membre (bureau, bénévole, DJ hors NOX). Un DJ NOX reprend sinon la photo de son profil.
+  profileImage String?
   djId      String?
   position  Int        @default(0)
   createdAt DateTime   @default(now())

@@ -140,8 +140,13 @@ export default function NotificationsPage() {
         const feed = feedRes.status === 'fulfilled' && Array.isArray(feedRes.value?.notifications)
           ? feedRes.value.notifications
           : [];
+        const profile = user.activeProfileType;
+        const forThisProfile = (n) => {
+          const audience = n.profileType || (n.type === 'venue_request' ? 'VENUE' : null);
+          return !audience || audience === profile;
+        };
         const app = appRes.status === 'fulfilled' && Array.isArray(appRes.value?.notifications)
-          ? appRes.value.notifications.map((n) => ({ ...n, source: 'app' }))
+          ? appRes.value.notifications.map((n) => ({ ...n, source: 'app' })).filter(forThisProfile)
           : [];
         const requestedEventIds = new Set(app.filter((n) => n.type === 'venue_request').map((n) => n.eventId));
         const bookings = venueRes.status === 'fulfilled' && Array.isArray(venueRes.value?.bookings) ? venueRes.value.bookings : [];
@@ -153,7 +158,7 @@ export default function NotificationsPage() {
         );
 
         if (opts?.markRead) {
-          await api.markAllFeedNotificationsRead(user.token);
+          await api.markAllFeedNotificationsRead(user.token, user.activeProfileType);
         }
       } catch (e) {
         console.error('[NotificationsPage] fetchNotifications error:', e);
@@ -163,7 +168,7 @@ export default function NotificationsPage() {
         setRefreshing(false);
       }
     },
-    [user?.token, isVenue, language],
+    [user?.token, user?.activeProfileType, isVenue, language],
   );
 
   useEffect(() => {
@@ -195,7 +200,7 @@ export default function NotificationsPage() {
 
   const filters = [
     { id: 'all', icon: 'aperture-outline', label: fr ? 'Toutes' : 'All' },
-    isVenue
+    isVenue || user?.activeProfileType === 'BOOKER'
       ? { id: 'requests', icon: 'mail-unread-outline', label: fr ? 'Demandes' : 'Requests' }
       : null,
     { id: 'interactions', icon: 'heart-outline', label: 'Interactions' },
@@ -260,7 +265,7 @@ export default function NotificationsPage() {
             {cleanText(n.title)}
           </NoxText>
           {n.body ? (
-            <NoxText style={styles.notifExcerpt} numberOfLines={2}>
+            <NoxText style={styles.notifExcerpt} numberOfLines={n.type === 'contact_request' ? 6 : 2}>
               {cleanText(n.body)}
             </NoxText>
           ) : null}

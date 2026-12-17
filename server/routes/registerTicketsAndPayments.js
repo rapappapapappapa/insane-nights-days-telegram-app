@@ -924,8 +924,8 @@ app.get('/api/user/me/tickets', authenticateToken, async (req, res) => {
                 city: true,
               },
             },
-            booker: { select: { id: true, pseudo: true, nom: true, prenom: true } },
             eventVenues: itineraryInclude,
+            booker: { select: { id: true, pseudo: true, companyName: true, prenom: true, nom: true } },
           },
         },
         payment: { select: { userId: true } },
@@ -956,6 +956,7 @@ app.get('/api/user/me/tickets', authenticateToken, async (req, res) => {
       djIds: ticket.event.eventDjs.map((ed) => ed.djId),
       bookerId: ticket.event.booker?.id || null,
       bookerName:
+        ticket.event.booker?.companyName ||
         ticket.event.booker?.pseudo?.trim() ||
         `${ticket.event.booker?.prenom || ''} ${ticket.event.booker?.nom || ''}`.trim() ||
         null,
@@ -1001,8 +1002,8 @@ app.get('/api/user/:userId/tickets', authenticateToken, async (req, res) => {
                 city: true,
               },
             },
-            booker: { select: { id: true, pseudo: true, nom: true, prenom: true } },
             eventVenues: itineraryInclude,
+            booker: { select: { id: true, pseudo: true, companyName: true, prenom: true, nom: true } },
           },
         },
       },
@@ -1027,6 +1028,7 @@ app.get('/api/user/:userId/tickets', authenticateToken, async (req, res) => {
       djIds: ticket.event.eventDjs.map((ed) => ed.djId), // IDs des DJs (User.id) pour la notation
       bookerId: ticket.event.booker?.id || null,
       bookerName:
+        ticket.event.booker?.companyName ||
         ticket.event.booker?.pseudo?.trim() ||
         `${ticket.event.booker?.prenom || ''} ${ticket.event.booker?.nom || ''}`.trim() ||
         null,

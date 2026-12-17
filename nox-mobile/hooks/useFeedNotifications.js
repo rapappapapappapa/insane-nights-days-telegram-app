@@ -23,7 +23,7 @@ export function useFeedNotifications() {
 
     setLoading(true);
     try {
-      const response = await api.getFeedNotificationsUnreadCount(user.token);
+      const response = await api.getFeedNotificationsUnreadCount(user.token, user.activeProfileType);
       if (response && response.success) {
         setUnreadCount(response.count || 0);
       }
@@ -38,7 +38,7 @@ export function useFeedNotifications() {
     } finally {
       setLoading(false);
     }
-  }, [user?.token]);
+  }, [user?.token, user?.activeProfileType]);
 
   // Rafraîchir au chargement et toutes les 15 secondes
   useEffect(() => {

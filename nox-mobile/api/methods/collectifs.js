@@ -1,5 +1,5 @@
 /** Collectifs : formulaire d’adhésion HelloAsso (organisateur) et adhésion (Communauté). */
-export function createCollectifsApiMethods({ apiRequest }) {
+export function createCollectifsApiMethods({ apiRequest, API_CONFIG }) {
   return {
     getCollectifSettings: async (token) =>
       apiRequest('/api/booker/me/collectif-settings', { noCache: true }, token),
@@ -16,6 +16,17 @@ export function createCollectifsApiMethods({ apiRequest }) {
 
     removeCollectifTeamMember: async (token, memberId) =>
       apiRequest(`/api/booker/me/collectif-team/${memberId}`, { method: 'DELETE' }, token),
+
+    uploadCollectifTeamPhoto: async (token, memberId, imageUri) => {
+      const formData = new FormData();
+      formData.append('image', { uri: imageUri, type: 'image/jpeg', name: 'member.jpg' });
+      const res = await fetch(`${API_CONFIG.BASE_URL}/api/booker/me/collectif-team/${memberId}/photo`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' },
+        body: formData,
+      });
+      return res.json();
+    },
 
     getCollectifMembers: async (token) =>
       apiRequest('/api/booker/me/collectif-members', { noCache: true }, token),

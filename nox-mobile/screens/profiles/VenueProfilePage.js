@@ -365,6 +365,7 @@ export default function VenueProfilePage() {
             fr={fr}
             token={user?.token}
             targetUserId={venue.userId}
+            profileType="VENUE"
             visible={!selectionMode && !!venue.userId && venue.userId !== user?.id}
             showError={showError}
             showSuccess={showSuccess}

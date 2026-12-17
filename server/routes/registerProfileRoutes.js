@@ -611,6 +611,50 @@ app.post(
   }
 );
 
+/** Photo d'un membre du bureau ou d'un bénévole. @route POST /api/booker/me/collectif-team/:memberId/photo */
+app.post(
+  '/api/booker/me/collectif-team/:memberId/photo',
+  authenticateToken,
+  (req, res, next) =>
+    (MEDIA_STORAGE === 'r2' ? uploadMemory.single('image') : uploadLocal.single('image'))(req, res, next),
+  async (req, res) => {
+    try {
+      if (!req.file || !req.file.mimetype.startsWith('image/')) {
+        return res.status(400).json({ success: false, message: 'Le fichier doit être une image.' });
+      }
+      const booker = await prisma.userBooker.findFirst({ where: { userId: req.user.id }, select: { id: true } });
+      if (!booker) return res.status(404).json({ success: false, message: 'Profil organisateur introuvable.' });
+      const member = await prisma.collectifTeamMember.findFirst({
+        where: { id: req.params.memberId, bookerId: booker.id },
+      });
+      if (!member) return res.status(404).json({ success: false, message: 'Membre introuvable.' });
+      if (member.djId) {
+        return res.status(400).json({ success: false, message: 'La photo d’un DJ NOX vient de son profil.' });
+      }
+      let imageUrl = null;
+      if (MEDIA_STORAGE === 'r2') {
+        const key = makeObjectKey('collectif-team', req.file.originalname);
+        const uploaded = await uploadToR2({ buffer: req.file.buffer, contentType: req.file.mimetype, key });
+        imageUrl = uploaded.url;
+      } else {
+        const publicUrl = process.env.PUBLIC_URL;
+        const baseUrl = publicUrl
+          ? publicUrl.replace(/\/?$/, '')
+          : `${req.protocol}://${req.get('host')}`;
+        imageUrl = `${baseUrl}/uploads/media/${req.file.filename}`;
+      }
+      const updated = await prisma.collectifTeamMember.update({
+        where: { id: member.id },
+        data: { profileImage: imageUrl },
+      });
+      return res.json({ success: true, profileImage: updated.profileImage });
+    } catch (error) {
+      console.error('Erreur photo membre collectif:', error);
+      return res.status(500).json({ success: false, message: 'Erreur lors de l’upload.' });
+    }
+  },
+);
+
 // Endpoint pour créer un profil Venue (Lieu)
 app.post('/api/profile/venue', authenticateToken, async (req, res) => {
   try {
@@ -877,11 +921,20 @@ app.post('/api/contact-requests', authenticateToken, async (req, res) => {
     }
 
     const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+    const asked = String(req.body?.profileType || '').toUpperCase();
+    const profileType = ['DJ', 'BOOKER', 'VENUE'].includes(asked)
+      ? asked
+      : target.djs?.length
+        ? 'DJ'
+        : target.bookers?.length
+          ? 'BOOKER'
+          : 'VENUE';
     const sent = await notifyUsers([targetUserId], {
       category: 'interactions',
       type: 'contact_request',
       title: 'Nouvelle demande de contact',
       body: `${sender?.username || 'Un membre'} : ${message}`,
+      profileType,
       dedupeKey: `contact:${req.user.id}:${targetUserId}:${day}`,
     });
     if (!sent) {

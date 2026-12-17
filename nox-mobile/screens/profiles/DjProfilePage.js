@@ -505,6 +505,7 @@ export default function DjProfilePage() {
             fr={fr}
             token={user?.token}
             targetUserId={dj.userId}
+            profileType="DJ"
             visible={!selectionMode && dj.userId !== user?.id}
             showError={showError}
             showSuccess={showSuccess}

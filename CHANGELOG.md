@@ -13,6 +13,9 @@ Toutes les modifications notables du projet sont documentées par semaine.
 ### Ajouté (collectifs — photo des membres)
 - Bureau, bénévoles et DJs hors NOX : photo depuis **Membres du collectif** (toucher l’avatar ou l’icône appareil photo). Un DJ déjà sur NOX garde la photo de son profil. Migration `20261217110000_team_photo_notification_profile`.
 
+### Corrigé (serveur — démarrage Railway)
+- Le déploiement plantait au lancement : le client Prisma n’était pas généré dans l’image (`@prisma/client did not initialize yet`). `prisma generate` s’exécute maintenant avant les scripts et `npm start`.
+
 ### Modifié (notifications — selon le profil actif)
 - Une demande de collaboration n’apparaît que lorsque le compte est sur le **profil lieu**. L’ouvrir depuis un autre profil ne la marque plus comme lue. Le push n’ouvre les demandes que si le profil actif est le lieu.
 
